@@ -1,0 +1,142 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { getMarket, MARKETS } from "@/lib/markets";
+import { formatMoney } from "@/lib/money";
+import { createClient } from "@/lib/supabase/server";
+import { getSiteContent, listProducts } from "@/lib/catalog";
+import { getUser } from "@/lib/auth";
+import ProtectedImage from "@/components/ProtectedImage";
+import { ikUrl } from "@/lib/ikurl";
+import ProductCard from "@/components/ProductCard";
+import { addToCart } from "@/app/actions/cart";
+import { toggleWishlist } from "@/app/actions/misc";
+
+export const dynamic = "force-dynamic";
+
+async function load(slug: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("products")
+    .select("*,product_images(display_url,alt_text,sort_order,is_featured),product_variants(*),market_prices(*),market_availability(*)")
+    .eq("slug", slug).eq("status", "published").maybeSingle();
+  return data as any;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const p = await load((await params).slug);
+  if (!p) return {};
+  const img = [...(p.product_images ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order)[0]?.display_url;
+  return {
+    title: p.name,
+    description: p.short_description ?? undefined,
+    alternates: { canonical: `/product/${p.slug}` },
+    openGraph: { title: p.name, description: p.short_description ?? undefined, images: img ? [ikUrl(img, 1200)] : undefined },
+  };
+}
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = await load(slug);
+  if (!p) notFound();
+  const market = await getMarket();
+  const user = await getUser();
+  const supabase = await createClient();
+
+  const images = [...(p.product_images ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+  const available = (p.market_availability ?? []).some((a: any) => a.market_code === market && a.is_available);
+  const priceFor = (variantId: string) =>
+    (p.market_prices ?? []).find((x: any) => x.market_code === market && x.variant_id === variantId) ??
+    (p.market_prices ?? []).find((x: any) => x.market_code === market && x.variant_id === null);
+
+  const variants = (p.product_variants ?? []).filter((v: any) => v.is_active).map((v: any) => {
+    const price = priceFor(v.id);
+    const inStock = v.stock_status === "preorder" || (v.stock_status === "in_stock" && (!v.track_inventory || v.stock_qty > 0));
+    return { ...v, price, orderable: available && !!price && inStock, label: [v.size, v.colour, v.style, v.material].filter(Boolean).join(" / ") || "Standard" };
+  });
+  const first = variants.find((v: any) => v.orderable) ?? variants[0];
+
+  const related = p.category_id ? (await listProducts({ market, categoryId: p.category_id, limit: 5 })).products.filter((x) => x.id !== p.id).slice(0, 4) : [];
+  const returnsInfo = await getSiteContent<{ text?: string }>("returns_info");
+  const shippingInfo = await getSiteContent<{ text?: string }>("shipping_info");
+  const { data: wish } = user ? await supabase.from("wishlists").select("product_id").eq("user_id", user.id).eq("product_id", p.id).maybeSingle() : { data: null };
+
+  const jsonLd = {
+    "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.sku,
+    description: p.short_description ?? p.description ?? undefined,
+    image: images.map((i: any) => i.display_url).filter(Boolean),
+    ...(first?.price && available ? {
+      offers: {
+        "@type": "Offer", priceCurrency: MARKETS[market].currency, price: (first.price.price_minor / 100).toFixed(2),
+        availability: first.orderable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://niasea.com"}/product/${p.slug}`,
+      },
+    } : {}),
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="grid gap-10 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2">
+          {images.length === 0 && <ProtectedImage src={null} alt={p.name} className="col-span-2 aspect-[3/4] bg-white" />}
+          {images.map((img: any, i: number) => (
+            <ProtectedImage key={i} src={img.display_url} alt={img.alt_text ?? p.name} priority={i === 0} sizes="(min-width:768px) 25vw, 50vw"
+              className={`${i === 0 ? "col-span-2" : ""} aspect-[3/4] bg-white`} />
+          ))}
+        </div>
+
+        <div>
+          <h1 className="text-4xl">{p.name}</h1>
+          {first?.price && available && <p className="mt-2 text-xl">{formatMoney(first.price.price_minor, market)}</p>}
+          {p.short_description && <p className="mt-4 text-taupe">{p.short_description}</p>}
+
+          {!available ? (
+            <p className="mt-6 bg-white p-4 text-sm">This product is not available in {MARKETS[market].name}. Change country in the header to see where it is sold.</p>
+          ) : (
+            <form action={addToCart} className="mt-6 space-y-4">
+              <div>
+                <label className="label" htmlFor="variantId">Option</label>
+                <select id="variantId" name="variantId" className="input" defaultValue={first?.id}>
+                  {variants.map((v: any) => (
+                    <option key={v.id} value={v.id} disabled={!v.orderable}>
+                      {v.label}{v.price ? ` — ${formatMoney(v.price.price_minor, market)}` : ""}{!v.orderable ? " (unavailable)" : v.stock_status === "preorder" ? " (pre-order)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="quantity">Quantity</label>
+                <input id="quantity" name="quantity" type="number" min={1} max={20} defaultValue={1} className="input w-24" />
+              </div>
+              <button className="btn w-full" disabled={!variants.some((v: any) => v.orderable)}>
+                {variants.some((v: any) => v.orderable) ? "Add to Cart" : "Currently unavailable"}
+              </button>
+            </form>
+          )}
+
+          <form action={toggleWishlist} className="mt-3">
+            <input type="hidden" name="productId" value={p.id} />
+            <input type="hidden" name="slug" value={p.slug} />
+            <button className="btn btn-outline w-full">{wish ? "Remove from wishlist" : "Add to wishlist"}</button>
+          </form>
+
+          {p.description && <div className="mt-8 whitespace-pre-line text-sm leading-relaxed">{p.description}</div>}
+
+          <div className="mt-8 space-y-3 text-sm">
+            <details className="bg-white p-4"><summary className="cursor-pointer">Shipping</summary>
+              <p className="mt-2 text-taupe">{shippingInfo?.text ?? "Shipping cost and delivery time are shown at checkout for your country."}{p.processing_days != null ? ` Estimated processing time: ${p.processing_days} day(s).` : ""}</p></details>
+            <details className="bg-white p-4"><summary className="cursor-pointer">Returns</summary>
+              <p className="mt-2 text-taupe">{returnsInfo?.text ?? "Return requests can be submitted from your account."}</p></details>
+          </div>
+        </div>
+      </div>
+
+      {related.length > 0 && (
+        <section className="mt-20">
+          <h2 className="mb-6 text-3xl">You may also like</h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((r) => <ProductCard key={r.id} p={r} market={market} />)}</div>
+        </section>
+      )}
+    </div>
+  );
+}

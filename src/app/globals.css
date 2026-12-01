@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --color-charcoal: #242321;
+  --color-ivory: #f4efe7;
+  --color-taupe: #a69e91;
+  --color-white: #ffffff;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-dm), system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-ivory); color: var(--color-charcoal); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.01em; }
+}
+
+/* In a layer so Tailwind utilities (w-24, w-full, md:w-64...) can override them. */
+@layer components {
+  .btn {
+    display: inline-block; background: var(--color-charcoal); color: #fff;
+    padding: 0.8rem 1.5rem; font-size: 0.875rem; letter-spacing: 0.04em;
+    transition: opacity .2s; cursor: pointer; text-align: center;
+  }
+  .btn:hover { opacity: .85; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-outline { background: transparent; color: var(--color-charcoal); border: 1px solid var(--color-charcoal); }
+  .input {
+    width: 100%; border: 1px solid var(--color-taupe); background: #fff;
+    padding: 0.7rem 0.75rem; font-size: 1rem; /* 16px stops iOS zooming into fields */
+    border-radius: 0;
+  }
+  .input:focus { outline: 2px solid var(--color-charcoal); outline-offset: 1px; }
+  .label { display: block; font-size: 0.8rem; margin-bottom: 0.25rem; color: #5a564f; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
