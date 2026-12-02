@@ -35,3 +35,9 @@
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
+
+/* Printing (receipts): hide the site chrome and buttons */
+@media print {
+  header, footer, .fixed, .no-print { display: none !important; }
+  html, body { background: #fff !important; }
+}

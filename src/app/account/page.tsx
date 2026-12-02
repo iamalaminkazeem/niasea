@@ -66,7 +66,10 @@ export default async function Account() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-2xl">Orders</h2>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="text-2xl">Orders</h2>
+          <Link href="/account/orders" className="text-sm underline">View all orders</Link>
+        </div>
         {!orders?.length && <p className="text-sm text-taupe">No orders yet.</p>}
         <ul className="divide-y divide-taupe/30 bg-white text-sm">
           {orders?.map((o) => (

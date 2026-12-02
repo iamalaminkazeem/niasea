@@ -35,6 +35,7 @@ export default async function Footer() {
         <div className="text-sm">
           <div className="mb-2 text-taupe">Help</div>
           <ul className="space-y-2">
+            <li><Link href="/track">Track my order</Link></li>
             <li><Link href="/contact">Contact us</Link></li>
             {help.map((p) => <li key={p.slug}><Link href={`/${p.slug}`}>{p.title}</Link></li>)}
           </ul>

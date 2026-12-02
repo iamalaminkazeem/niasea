@@ -4,24 +4,28 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/auth";
 import { MARKETS, type MarketCode } from "@/lib/markets";
 import { formatMoney } from "@/lib/money";
+import OrderTimeline, { STATUS_LABEL } from "@/components/OrderTimeline";
+import PrintButton from "@/components/PrintButton";
+import { cancelOrder } from "@/app/actions/orders";
 
 export const metadata = { title: "Order status", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const LABEL: Record<string, string> = {
-  awaiting_payment: "Awaiting payment", paid: "Paid", processing: "Processing", supplier_processing: "Being prepared",
-  shipped: "Shipped", out_for_delivery: "Out for delivery", delivered: "Delivered", cancelled: "Cancelled",
-  return_requested: "Return requested", refunded: "Refunded",
-};
-
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ token?: string; pending?: string }> }) {
+export default async function OrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ number: string }>;
+  searchParams: Promise<{ token?: string; pending?: string }>;
+}) {
   const { number } = await params;
   const sp = await searchParams;
   const admin = createAdminClient();
   const { data: o } = await admin
     .from("orders")
     .select("*,order_items(*),shipments(carrier,tracking_number,tracking_url)")
-    .eq("order_number", number).maybeSingle();
+    .eq("order_number", number)
+    .maybeSingle();
   if (!o) notFound();
 
   const user = await getUser();
@@ -29,26 +33,84 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!(user && o.user_id === user.id) && !tokenOk) notFound();
 
   const market = o.market_code as MarketCode;
+  const m = (n: number) => formatMoney(n, market);
+  const addr = o.shipping_address ?? {};
+  const paid = ["paid", "partially_refunded"].includes(o.payment_status);
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-4xl">Order {o.order_number}</h1>
-      <p className="mt-2 text-lg">Status: {LABEL[o.status] ?? o.status}</p>
-      {o.payment_status === "paid" && <p className="mt-1 text-sm text-taupe">Payment confirmed. Thank you.</p>}
-      {o.payment_status !== "paid" && (
-        <p className="mt-1 text-sm text-taupe">
-          {sp.pending ? "We are still waiting for your payment to be confirmed. This page will show Paid once it is." : "This order has not been paid, so it will not be processed."}
-        </p>
+    <div className="mx-auto max-w-3xl px-4 py-8 md:py-12">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl md:text-4xl">Order {o.order_number}</h1>
+          <p className="mt-1 text-sm text-taupe">
+            Placed {new Date(o.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+            {" · "}{STATUS_LABEL[o.status] ?? o.status}
+          </p>
+        </div>
+        <PrintButton />
+      </div>
+
+      {sp.pending && !paid && (
+        <p className="mt-4 bg-white p-3 text-sm">We are still waiting for your payment to be confirmed. This page will show Payment confirmed once it is.</p>
       )}
-      <ul className="mt-6 divide-y divide-taupe/30 bg-white p-4 text-sm">
-        {o.order_items.map((i: any) => (
-          <li key={i.id} className="flex justify-between py-2"><span>{i.quantity} × {i.product_name}{i.variant_label ? ` (${i.variant_label})` : ""}</span><span>{formatMoney(i.unit_price_minor * i.quantity, market)}</span></li>
-        ))}
-        <li className="flex justify-between py-2 font-medium"><span>Total ({MARKETS[market].currency})</span><span>{formatMoney(o.total_minor, market)}</span></li>
-      </ul>
-      {o.shipments?.map((s: any, i: number) => (
-        <p key={i} className="mt-4 text-sm">Tracking: {s.carrier} {s.tracking_url ? <a className="underline" href={s.tracking_url}>{s.tracking_number}</a> : s.tracking_number}</p>
-      ))}
-      <p className="mt-6 text-xs text-taupe">Keep this page link private; it gives access to your order status.</p>
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-2xl">Progress</h2>
+        <div className="bg-white p-5"><OrderTimeline status={o.status} /></div>
+      </section>
+
+      {o.shipments?.some((s: any) => s.tracking_number) && (
+        <section className="mt-8">
+          <h2 className="mb-3 text-2xl">Tracking</h2>
+          <div className="space-y-1 bg-white p-5 text-sm">
+            {o.shipments.filter((s: any) => s.tracking_number).map((s: any, i: number) => (
+              <p key={i}>
+                {s.carrier} {s.tracking_url ? <a className="underline" href={s.tracking_url}>{s.tracking_number}</a> : s.tracking_number}
+              </p>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-2xl">Receipt</h2>
+        <div className="bg-white p-5 text-sm">
+          <ul className="divide-y divide-taupe/30">
+            {o.order_items.map((i: any) => (
+              <li key={i.id} className="flex justify-between gap-3 py-2">
+                <span>{i.quantity} × {i.product_name}{i.variant_label ? ` (${i.variant_label})` : ""}</span>
+                <span>{m(i.unit_price_minor * i.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-3 space-y-1 border-t border-taupe/30 pt-3">
+            <div className="flex justify-between"><dt>Subtotal</dt><dd>{m(o.subtotal_minor)}</dd></div>
+            {o.discount_minor > 0 && <div className="flex justify-between"><dt>Discount{o.coupon_code ? ` (${o.coupon_code})` : ""}</dt><dd>−{m(o.discount_minor)}</dd></div>}
+            <div className="flex justify-between"><dt>Shipping</dt><dd>{m(o.shipping_minor)}</dd></div>
+            {o.tax_minor > 0 && <div className="flex justify-between"><dt>Tax</dt><dd>{m(o.tax_minor)}</dd></div>}
+            <div className="flex justify-between text-base font-medium"><dt>Total ({MARKETS[market].currency})</dt><dd>{m(o.total_minor)}</dd></div>
+          </dl>
+          <p className="mt-3 text-xs text-taupe">Payment status: {paid ? "Paid" : o.payment_status}</p>
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-2xl">Delivery address</h2>
+        <div className="bg-white p-5 text-sm">
+          {addr.full_name}<br />{addr.line1} {addr.line2}<br />{addr.city} {addr.region} {addr.postal_code}<br />{addr.country_code}
+        </div>
+      </section>
+
+      {o.status === "awaiting_payment" && (
+        <form action={cancelOrder} className="no-print mt-8">
+          <input type="hidden" name="number" value={o.order_number} />
+          <input type="hidden" name="token" value={sp.token ?? ""} />
+          <button className="btn btn-outline">Cancel this order</button>
+          <p className="mt-1 text-xs text-taupe">Only orders that have not been paid can be cancelled.</p>
+        </form>
+      )}
+
+      <p className="no-print mt-8 text-xs text-taupe">Keep this page link private. Anyone with it can see your order.</p>
     </div>
   );
 }
