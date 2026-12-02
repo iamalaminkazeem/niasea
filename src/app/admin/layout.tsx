@@ -6,7 +6,8 @@ export const metadata = { title: "Admin", robots: { index: false, follow: false 
 const LINKS = [
   ["Overview", "/admin"], ["Products", "/admin/products"], ["Categories", "/admin/categories"],
   ["Collections", "/admin/collections"], ["Suppliers", "/admin/suppliers"], ["Orders", "/admin/orders"],
-  ["Payments", "/admin/payments"], ["Promotions", "/admin/promotions"], ["Website & shipping", "/admin/content"],
+  ["Payments", "/admin/payments"], ["Customers", "/admin/customers"], ["Inventory", "/admin/inventory"],
+  ["Returns & refunds", "/admin/returns"], ["Analytics", "/admin/analytics"], ["Promotions", "/admin/promotions"], ["Website & shipping", "/admin/content"],
   ["Pages", "/admin/pages"], ["Messages", "/admin/messages"],
 ];
 

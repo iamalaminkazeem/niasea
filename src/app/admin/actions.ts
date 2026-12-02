@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { toMinor } from "@/lib/money";
 import { uploadToImageKit, deleteFromImageKit } from "@/lib/imagekit";
 import { sendOrderStatusEmail } from "@/lib/orderEmails";
+import { notifyRestocked } from "@/lib/stockAlerts";
 
 const MARKET_CODES = ["NG", "US", "GB"] as const;
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -73,6 +74,7 @@ export async function saveProduct(formData: FormData) {
       { onConflict: "sku" },
     );
   }
+  if (lines.length) await notifyRestocked(productId!);
 
   // Images
   const files = formData.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);

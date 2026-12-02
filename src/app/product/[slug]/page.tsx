@@ -10,6 +10,7 @@ import { ikUrl } from "@/lib/ikurl";
 import ProductCard from "@/components/ProductCard";
 import { addToCart } from "@/app/actions/cart";
 import { toggleWishlist } from "@/app/actions/misc";
+import { subscribeStockAlert } from "@/app/actions/stockAlerts";
 
 export const dynamic = "force-dynamic";
 
@@ -34,8 +35,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ alert?: string }> }) {
   const { slug } = await params;
+  const { alert } = await searchParams;
   const p = await load(slug);
   if (!p) notFound();
   const market = await getMarket();
@@ -111,6 +113,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <button className="btn w-full" disabled={!variants.some((v: any) => v.orderable)}>
                 {variants.some((v: any) => v.orderable) ? "Add to Cart" : "Currently unavailable"}
               </button>
+            </form>
+          )}
+
+          {available && variants.some((v: any) => !v.orderable && v.stock_status !== "preorder" && !!v.price) && (
+            <form id="stock-alert" action={subscribeStockAlert} className="mt-4 space-y-2 bg-white p-4 text-sm">
+              <div className="font-medium">Email me when it&apos;s back</div>
+              <input type="hidden" name="productId" value={p.id} />
+              <input type="hidden" name="slug" value={p.slug} />
+              <select name="variantId" className="input" aria-label="Option" defaultValue={variants.find((v: any) => !v.orderable && !!v.price)?.id}>
+                {variants.filter((v: any) => !v.orderable && !!v.price).map((v: any) => <option key={v.id} value={v.id}>{v.label}</option>)}
+              </select>
+              <input name="email" type="email" required defaultValue={user?.email ?? ""} placeholder="Your email" className="input" aria-label="Email" />
+              <button className="btn btn-outline w-full">Notify me</button>
+              {alert === "ok" && <p className="text-green-700">Done. We&apos;ll email you once when it is back in stock.</p>}
+              {alert === "invalid" && <p className="text-red-700">Please enter a valid email address.</p>}
+              {alert === "error" && <p className="text-red-700">Something went wrong. Please try again.</p>}
             </form>
           )}
 

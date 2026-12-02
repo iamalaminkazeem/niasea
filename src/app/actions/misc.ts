@@ -24,6 +24,8 @@ export async function toggleWishlist(formData: FormData) {
   if (data) await supabase.from("wishlists").delete().eq("user_id", user.id).eq("product_id", productId);
   else await supabase.from("wishlists").insert({ user_id: user.id, product_id: productId });
   revalidatePath(`/product/${slug}`);
+  revalidatePath("/wishlist");
+  if (String(formData.get("back")) === "/wishlist") redirect("/wishlist");
 }
 
 export async function requestReturn(formData: FormData) {

@@ -107,7 +107,10 @@ export default async function Account() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-2xl">Wishlist</h2>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="text-2xl">Wishlist</h2>
+          <Link href="/wishlist" className="text-sm underline">View wishlist</Link>
+        </div>
         {!wishlist?.length && <p className="text-sm text-taupe">Nothing saved yet.</p>}
         <ul className="space-y-1 text-sm">
           {wishlist?.map((w: any) => w.product && <li key={w.product.slug}><Link className="underline" href={`/product/${w.product.slug}`}>{w.product.name}</Link></li>)}
