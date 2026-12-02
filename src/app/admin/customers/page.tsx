@@ -17,8 +17,8 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   const map = new Map<string, C>();
   for (const o of orders ?? []) {
     const key = o.email.toLowerCase();
-    const prof = o.user_id ? byId.get(o.user_id) : null;
-    const c = map.get(key) ?? { email: o.email, name: prof?.full_name ?? null, phone: prof?.phone ?? null, registered: !!o.user_id, orders: 0, last: o.created_at, spend: {} };
+    const prof = o.user_id ? byId.get(o.user_id) : undefined;
+    const c: C = map.get(key) ?? { email: o.email, name: prof?.full_name ?? null, phone: prof?.phone ?? null, registered: !!o.user_id, orders: 0, last: o.created_at, spend: {} };
     if (o.payment_status === "paid") {
       c.orders += 1;
       c.spend[o.market_code] = (c.spend[o.market_code] ?? 0) + o.total_minor;
