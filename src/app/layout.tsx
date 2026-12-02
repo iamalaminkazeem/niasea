@@ -3,6 +3,8 @@ import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import CookieNotice from "@/components/CookieNotice";
+import { getPublishedPages } from "@/lib/pages";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-cormorant" });
 const dm = DM_Sans({ subsets: ["latin"], variable: "--font-dm" });
@@ -18,13 +20,17 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const pages = await getPublishedPages();
+  const cookieLink = pages.some((p) => p.slug === "cookie-notice") ? "/cookie-notice" : undefined;
+
   return (
     <html lang="en" className={`${cormorant.variable} ${dm.variable}`}>
       <body>
         <Header />
         <main>{children}</main>
         <Footer />
+        <CookieNotice learnHref={cookieLink} />
       </body>
     </html>
   );

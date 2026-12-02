@@ -7,6 +7,7 @@ const LINKS = [
   ["Overview", "/admin"], ["Products", "/admin/products"], ["Categories", "/admin/categories"],
   ["Collections", "/admin/collections"], ["Suppliers", "/admin/suppliers"], ["Orders", "/admin/orders"],
   ["Payments", "/admin/payments"], ["Promotions", "/admin/promotions"], ["Website & shipping", "/admin/content"],
+  ["Pages", "/admin/pages"], ["Messages", "/admin/messages"],
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
