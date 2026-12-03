@@ -7,7 +7,7 @@ const LINKS = [
   ["Overview", "/admin"], ["Products", "/admin/products"], ["Categories", "/admin/categories"],
   ["Collections", "/admin/collections"], ["Suppliers", "/admin/suppliers"], ["Orders", "/admin/orders"],
   ["Payments", "/admin/payments"], ["Customers", "/admin/customers"], ["Inventory", "/admin/inventory"],
-  ["Returns & refunds", "/admin/returns"], ["Analytics", "/admin/analytics"], ["Promotions", "/admin/promotions"], ["Website & shipping", "/admin/content"],
+  ["Returns & refunds", "/admin/returns"], ["Reviews", "/admin/reviews"], ["Analytics", "/admin/analytics"], ["Promotions", "/admin/promotions"], ["Website & shipping", "/admin/content"],
   ["Pages", "/admin/pages"], ["Messages", "/admin/messages"],
 ];
 

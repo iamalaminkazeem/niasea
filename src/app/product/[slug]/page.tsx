@@ -10,6 +10,7 @@ import { ikUrl } from "@/lib/ikurl";
 import ProductCard from "@/components/ProductCard";
 import { addToCart } from "@/app/actions/cart";
 import { toggleWishlist } from "@/app/actions/misc";
+import Reviews from "@/components/Reviews";
 import { subscribeStockAlert } from "@/app/actions/stockAlerts";
 
 export const dynamic = "force-dynamic";
@@ -35,9 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ alert?: string }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ alert?: string; review?: string }> }) {
   const { slug } = await params;
-  const { alert } = await searchParams;
+  const { alert, review } = await searchParams;
   const p = await load(slug);
   if (!p) notFound();
   const market = await getMarket();
@@ -148,6 +149,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           </div>
         </div>
       </div>
+
+      <Reviews productId={p.id} slug={p.slug} user={user} notice={review} />
 
       {related.length > 0 && (
         <section className="mt-20">
