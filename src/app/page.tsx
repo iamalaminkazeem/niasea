@@ -36,6 +36,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
   const market = await getMarket();
   const supabase = await createClient();
 
+  const { data: tileRows } = await supabase.from("categories").select("slug,image_url").in("slug", SHOP_BY.map((c) => c.slug)).eq("is_active", true);
+  const tileImages = new Map((tileRows ?? []).filter((r) => r.image_url).map((r) => [r.slug, r.image_url as string]));
+
   const hero = (await getSiteContent<{ headline?: string; message?: string; image?: string; button_label?: string; button_href?: string }>("hero")) ?? {};
   const [arrivals, everyday, premium] = await Promise.all([
     listProducts({ market, limit: 8 }),
@@ -70,11 +73,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
       <section className="mx-auto mt-16 max-w-7xl px-4">
         <h2 className="mb-6 text-3xl">Shop by category</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-          {SHOP_BY.map((c) => (
-            <Link key={c.slug} href={`/shop?category=${c.slug}`} className="flex aspect-[3/4] items-end bg-white p-4 text-xl font-serif hover:opacity-90">
-              {c.label}
-            </Link>
-          ))}
+          {SHOP_BY.map((c) => {
+            const img = tileImages.get(c.slug);
+            return img ? (
+              <Link key={c.slug} href={`/shop?category=${c.slug}`} className="group relative block aspect-[3/4] overflow-hidden bg-white">
+                <ProtectedImage src={img} alt={c.label} sizes="(min-width:768px) 20vw, 50vw" className="absolute inset-0 transition-transform duration-500 group-hover:scale-105" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4 pt-16 font-serif text-xl text-white">{c.label}</div>
+              </Link>
+            ) : (
+              <Link key={c.slug} href={`/shop?category=${c.slug}`} className="flex aspect-[3/4] items-end bg-white p-4 text-xl font-serif hover:opacity-90">
+                {c.label}
+              </Link>
+            );
+          })}
         </div>
       </section>
 
