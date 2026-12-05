@@ -60,6 +60,88 @@ export const paystack = {
   },
 };
 
+// ---------------- Nomba (UK GBP, US USD; currency must be activated by Nomba on the account) ----------------
+const NOMBA_BASE = () => process.env.NOMBA_BASE_URL ?? "https://api.nomba.com"; // sandbox: https://sandbox.nomba.com
+let nombaToken: { value: string; expiresAt: number } | null = null;
+
+async function nombaAccessToken(): Promise<string> {
+  if (nombaToken && nombaToken.expiresAt - 60_000 > Date.now()) return nombaToken.value;
+  const res = await fetch(`${NOMBA_BASE()}/v1/auth/token/issue`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", accountId: process.env.NOMBA_ACCOUNT_ID ?? "" },
+    body: JSON.stringify({
+      grant_type: "client_credentials",
+      client_id: process.env.NOMBA_CLIENT_ID,
+      client_secret: process.env.NOMBA_CLIENT_SECRET,
+    }),
+    cache: "no-store",
+  });
+  const json: any = await res.json().catch(() => ({}));
+  if (!res.ok || json.code !== "00" || !json.data?.access_token) throw new Error(json.description ?? "Nomba authentication failed");
+  const exp = Date.parse(json.data.expiresAt);
+  nombaToken = { value: json.data.access_token, expiresAt: Number.isFinite(exp) ? exp : Date.now() + 25 * 60_000 };
+  return nombaToken.value;
+}
+
+export const nomba = {
+  async init(p: { reference: string; email: string; amountMinor: number; currency: string; returnUrl: string }): Promise<InitResult> {
+    const token = await nombaAccessToken();
+    const res = await fetch(`${NOMBA_BASE()}/v1/checkout/order`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, accountId: process.env.NOMBA_ACCOUNT_ID ?? "", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        order: {
+          orderReference: p.reference, // our own reference (max 50 chars, must be unique)
+          amount: (p.amountMinor / 100).toFixed(2), // Nomba takes naira as a string, e.g. "10000.00"
+          currency: p.currency, // NGN, GBP or USD
+          customerEmail: p.email,
+          callbackUrl: p.returnUrl, // must be HTTPS
+        },
+        tokenizeCard: false,
+      }),
+      cache: "no-store",
+    });
+    const json: any = await res.json().catch(() => ({}));
+    if (!res.ok || json.code !== "00" || !json.data?.checkoutLink) throw new Error(json.description ?? "Nomba initialisation failed");
+    return { redirectUrl: json.data.checkoutLink };
+  },
+  /** Looks the payment up by OUR reference; only status SUCCESS counts as paid. */
+  async verify(reference: string): Promise<VerifyResult> {
+    const token = await nombaAccessToken();
+    const res = await fetch(`${NOMBA_BASE()}/v1/transactions/accounts/single?orderReference=${encodeURIComponent(reference)}`, {
+      headers: { Authorization: `Bearer ${token}`, accountId: process.env.NOMBA_ACCOUNT_ID ?? "" },
+      cache: "no-store",
+    });
+    const json: any = await res.json().catch(() => ({}));
+    const d = json?.data ?? null;
+    const status = String(d?.status ?? "").toUpperCase();
+    return {
+      paid: res.ok && json.code === "00" && status === "SUCCESS",
+      failed: res.ok && json.code === "00" && ["FAILED", "FAILURE", "REVERSED"].includes(status),
+      amountMinor: Math.round(Number(d?.amount ?? 0) * 100),
+      currency: String(d?.currency ?? "").toUpperCase(),
+      providerTxnId: d?.id ? String(d.id) : null,
+      reference,
+    };
+  },
+  /** HMAC-SHA256 (base64) over the colon-joined fields Nomba documents, keyed with the webhook signature key. */
+  verifySignature(event: any, headers: Headers) {
+    const sig = headers.get("nomba-signature") ?? headers.get("nomba-sig-value");
+    const ts = headers.get("nomba-timestamp");
+    const secret = process.env.NOMBA_WEBHOOK_SECRET;
+    if (!sig || !ts || !secret) return false;
+    const d = event?.data ?? {};
+    const rc = d.transaction?.responseCode;
+    const parts = [
+      event?.event_type, event?.requestId, d.merchant?.userId, d.merchant?.walletId,
+      d.transaction?.transactionId, d.transaction?.type, d.transaction?.time,
+      rc === "null" || rc == null ? "" : rc, ts,
+    ].map((v) => (v == null ? "" : String(v)));
+    const expected = createHmac("sha256", secret).update(parts.join(":")).digest("base64");
+    return safeEqual(expected.toLowerCase(), sig.trim().toLowerCase());
+  },
+};
+
 // ---------------- Stripe (US USD, UK GBP) via Checkout Sessions ----------------
 async function stripeFetch(path: string, init?: RequestInit) {
   return fetch(`https://api.stripe.com/v1${path}`, {

@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "../supabase/admin";
-import { paystack, stripe, type VerifyResult } from "./providers";
+import { nomba, paystack, stripe, type VerifyResult } from "./providers";
 import { sendOrderConfirmation } from "../orderEmails";
 
 /**
@@ -24,7 +24,8 @@ export async function verifyAndFinalize(input: {
   if (payment.status === "paid") return { status: "paid", orderNumber };
 
   let result: VerifyResult;
-  if (payment.provider === "paystack") result = await paystack.verify(input.reference);
+  if (payment.provider === "nomba") result = await nomba.verify(input.reference);
+  else if (payment.provider === "paystack") result = await paystack.verify(input.reference);
   else if (payment.provider === "stripe") {
     if (!input.stripeSessionId) return { status: "pending", orderNumber };
     result = await stripe.verifySession(input.stripeSessionId);

@@ -8,7 +8,7 @@ import { getUser } from "@/lib/auth";
 import { getMarket, MARKETS } from "@/lib/markets";
 import { loadCartLines, subtotalOf } from "@/lib/cart";
 import { computeTotals } from "@/lib/pricing";
-import { paystack, stripe, siteUrl } from "@/lib/payments/providers";
+import { nomba, paystack, siteUrl } from "@/lib/payments/providers";
 
 const Schema = z.object({
   email: z.string().email(),
@@ -88,7 +88,7 @@ export async function startPayment(formData: FormData) {
   );
 
   const reference = `NIA-${order.order_number.replace("NIA-", "")}-${randomBytes(5).toString("hex")}`;
-  const provider = market === "NG" ? "paystack" : "stripe";
+  const provider = market === "NG" ? "paystack" : "nomba";
   await admin.from("payments").insert({
     order_id: order.id, provider, reference, amount_minor: totals.total, currency_code: currency, status: "processing",
   });
@@ -99,11 +99,7 @@ export async function startPayment(formData: FormData) {
     const init =
       provider === "paystack"
         ? await paystack.init({ reference, email: f.email, amountMinor: totals.total, returnUrl: returnBase })
-        : await stripe.init({
-            reference, email: f.email, amountMinor: totals.total, currency, orderNumber: order.order_number,
-            successUrl: `${returnBase}&session_id={CHECKOUT_SESSION_ID}`,
-            cancelUrl: `${base}/checkout?error=Payment+was+cancelled`,
-          });
+        : await nomba.init({ reference, email: f.email, amountMinor: totals.total, currency, returnUrl: returnBase });
     redirect(init.redirectUrl);
   } catch (e: any) {
     if (e?.digest?.startsWith?.("NEXT_REDIRECT")) throw e;

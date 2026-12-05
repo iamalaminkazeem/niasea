@@ -16,7 +16,7 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
   if (!lines.length || lines.some((l) => l.problem)) redirect("/cart");
   const totals = await computeTotals(market, subtotalOf(lines), sp.code);
   const user = await getUser();
-  const method = market === "NG" ? "Card, bank transfer or USSD via Paystack" : "Card via Stripe";
+  const method = market === "NG" ? "Card, bank transfer or USSD via Paystack" : "Secure online payment via Nomba";
 
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-[1fr_340px]">
