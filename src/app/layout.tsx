@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: { default: "NIASEA — Style Within Reach", template: "%s | NIASEA" },
   description: "Curated international fashion for Nigeria, the United States and the United Kingdom.",
   alternates: { canonical: "/" },
+  // Google Search Console: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in Vercel to the code Google gives you.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
   openGraph: { siteName: "NIASEA", type: "website", url: SITE },
   twitter: { card: "summary_large_image" },
 };

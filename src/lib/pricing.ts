@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "./supabase/admin";
 import type { MarketCode } from "./markets";
+import { PICKUP, pickupAvailable } from "./pickup";
 
 export type Totals = {
   subtotal: number;
@@ -19,7 +20,7 @@ async function shippingFor(market: MarketCode): Promise<number> {
   return Number((data?.value as any)?.[market]?.flat_minor ?? 0);
 }
 
-export async function computeTotals(market: MarketCode, subtotal: number, couponCode?: string | null): Promise<Totals> {
+export async function computeTotals(market: MarketCode, subtotal: number, couponCode?: string | null, method: "delivery" | "pickup" = "delivery"): Promise<Totals> {
   const admin = createAdminClient();
   let discount = 0;
   let appliedCode: string | null = null;
@@ -42,7 +43,8 @@ export async function computeTotals(market: MarketCode, subtotal: number, coupon
     }
   }
 
-  const shipping = subtotal > 0 ? await shippingFor(market) : 0;
+  const usePickup = method === "pickup" && pickupAvailable(market);
+  const shipping = subtotal <= 0 ? 0 : usePickup ? PICKUP.feeMinor : await shippingFor(market);
   const { data: m } = await admin.from("markets").select("tax_rate_bps,tax_inclusive").eq("code", market).single();
   const taxable = Math.max(subtotal - discount, 0);
   const tax = m && !m.tax_inclusive ? Math.round((taxable * m.tax_rate_bps) / 10000) : 0;

@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/auth";
 import { MARKETS, type MarketCode } from "@/lib/markets";
 import { formatMoney } from "@/lib/money";
-import OrderTimeline, { STATUS_LABEL } from "@/components/OrderTimeline";
+import OrderTimeline, { statusLabel } from "@/components/OrderTimeline";
+import { PICKUP_STEPS, pickupAddressText, isPickupOrder } from "@/lib/pickup";
 import PrintButton from "@/components/PrintButton";
 import { cancelOrder } from "@/app/actions/orders";
 
@@ -36,6 +37,7 @@ export default async function OrderPage({
   const m = (n: number) => formatMoney(n, market);
   const addr = o.shipping_address ?? {};
   const paid = ["paid", "partially_refunded"].includes(o.payment_status);
+  const pickup = isPickupOrder(o);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:py-12">
@@ -44,7 +46,7 @@ export default async function OrderPage({
           <h1 className="text-3xl md:text-4xl">Order {o.order_number}</h1>
           <p className="mt-1 text-sm text-taupe">
             Placed {new Date(o.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
-            {" · "}{STATUS_LABEL[o.status] ?? o.status}
+            {" · "}{statusLabel(o.status, pickup)}
           </p>
         </div>
         <PrintButton />
@@ -56,7 +58,7 @@ export default async function OrderPage({
 
       <section className="mt-8">
         <h2 className="mb-3 text-2xl">Progress</h2>
-        <div className="bg-white p-5"><OrderTimeline status={o.status} /></div>
+        <div className="bg-white p-5"><OrderTimeline status={o.status} pickup={pickup} /></div>
       </section>
 
       {o.shipments?.some((s: any) => s.tracking_number) && (
@@ -86,7 +88,7 @@ export default async function OrderPage({
           <dl className="mt-3 space-y-1 border-t border-taupe/30 pt-3">
             <div className="flex justify-between"><dt>Subtotal</dt><dd>{m(o.subtotal_minor)}</dd></div>
             {o.discount_minor > 0 && <div className="flex justify-between"><dt>Discount{o.coupon_code ? ` (${o.coupon_code})` : ""}</dt><dd>−{m(o.discount_minor)}</dd></div>}
-            <div className="flex justify-between"><dt>Shipping</dt><dd>{m(o.shipping_minor)}</dd></div>
+            <div className="flex justify-between"><dt>{pickup ? "Pickup fee" : "Shipping"}</dt><dd>{m(o.shipping_minor)}</dd></div>
             {o.tax_minor > 0 && <div className="flex justify-between"><dt>Tax</dt><dd>{m(o.tax_minor)}</dd></div>}
             <div className="flex justify-between text-base font-medium"><dt>Total ({MARKETS[market].currency})</dt><dd>{m(o.total_minor)}</dd></div>
           </dl>
@@ -94,12 +96,25 @@ export default async function OrderPage({
         </div>
       </section>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-2xl">Delivery address</h2>
-        <div className="bg-white p-5 text-sm">
-          {addr.full_name}<br />{addr.line1} {addr.line2}<br />{addr.city} {addr.region} {addr.postal_code}<br />{addr.country_code}
-        </div>
-      </section>
+      {pickup ? (
+        <section className="mt-8">
+          <h2 className="mb-3 text-2xl">Pickup location</h2>
+          <div className="bg-white p-5 text-sm">
+            <p>Collecting as: {addr.full_name}</p>
+            <p className="mt-1">{pickupAddressText}</p>
+            <h3 className="mt-4 font-medium">How to collect your order</h3>
+            <ul className="mt-1 list-disc space-y-1 pl-5">{PICKUP_STEPS.map((s) => <li key={s}>{s}</li>)}</ul>
+            <p className="mt-3 text-taupe">Order number: <strong>{o.order_number}</strong></p>
+          </div>
+        </section>
+      ) : (
+        <section className="mt-8">
+          <h2 className="mb-3 text-2xl">Delivery address</h2>
+          <div className="bg-white p-5 text-sm">
+            {addr.full_name}<br />{addr.line1} {addr.line2}<br />{addr.city} {addr.region} {addr.postal_code}<br />{addr.country_code}
+          </div>
+        </section>
+      )}
 
       {o.status === "awaiting_payment" && (
         <form action={cancelOrder} className="no-print mt-8">

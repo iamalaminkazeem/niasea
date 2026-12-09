@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getMarket } from "@/lib/markets";
+import { allow } from "@/lib/rateLimit";
 
 export async function subscribeStockAlert(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
@@ -10,6 +11,7 @@ export async function subscribeStockAlert(formData: FormData) {
   const variantId = String(formData.get("variantId") ?? "");
   const email = z.string().trim().email().safeParse(formData.get("email"));
   const back = `/product/${encodeURIComponent(slug)}`;
+  if (!(await allow("stockalert-ip", 10, 3600))) redirect(`${back}?alert=invalid#stock-alert`);
   if (!email.success || !productId || !variantId) redirect(`${back}?alert=invalid#stock-alert`);
 
   const admin = createAdminClient();

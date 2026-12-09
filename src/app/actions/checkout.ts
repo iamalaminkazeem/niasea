@@ -9,32 +9,37 @@ import { getMarket, MARKETS } from "@/lib/markets";
 import { loadCartLines, subtotalOf } from "@/lib/cart";
 import { computeTotals } from "@/lib/pricing";
 import { nomba, paystack, siteUrl } from "@/lib/payments/providers";
+import { allow } from "@/lib/rateLimit";
+import { PICKUP, pickupAvailable } from "@/lib/pickup";
 
 const Schema = z.object({
   email: z.string().email(),
   fullName: z.string().min(2).max(120),
   phone: z.string().min(5).max(30),
-  line1: z.string().min(3).max(200),
+  line1: z.string().max(200).optional(),
   line2: z.string().max(200).optional(),
-  city: z.string().min(2).max(100),
+  city: z.string().max(100).optional(),
   region: z.string().max(100).optional(),
   postalCode: z.string().max(20).optional(),
   code: z.string().max(40).optional(),
 });
 
 export async function startPayment(formData: FormData) {
+  if (!(await allow("checkout-ip", 10, 600))) redirect("/checkout?error=Too+many+attempts.+Please+wait+a+few+minutes+and+try+again");
   const parsed = Schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect("/checkout?error=Please+check+your+details");
   const f = parsed.data;
 
   const market = await getMarket();
+  const pickup = formData.get("method") === "pickup" && pickupAvailable(market);
+  if (!pickup && ((f.line1 ?? "").trim().length < 3 || (f.city ?? "").trim().length < 2)) redirect("/checkout?error=Please+enter+your+delivery+address+and+city");
   const lines = await loadCartLines(market);
   if (!lines.length) redirect("/cart");
   if (lines.some((l) => l.problem)) redirect("/cart?error=Some+items+need+attention");
 
   // Prices come from the database, never from the browser.
   const subtotal = subtotalOf(lines);
-  const totals = await computeTotals(market, subtotal, f.code);
+  const totals = await computeTotals(market, subtotal, f.code, pickup ? "pickup" : "delivery");
   if (totals.couponError) redirect(`/checkout?error=${encodeURIComponent(totals.couponError)}`);
   if (totals.total <= 0) redirect("/cart");
 
@@ -61,10 +66,17 @@ export async function startPayment(formData: FormData) {
       tax_minor: totals.tax,
       total_minor: totals.total,
       coupon_code: totals.couponCode,
-      shipping_address: {
-        full_name: f.fullName, line1: f.line1, line2: f.line2 ?? "", city: f.city,
-        region: f.region ?? "", postal_code: f.postalCode ?? "", country_code: market,
-      },
+      shipping_method: pickup ? "pickup" : "delivery",
+      shipping_address: pickup
+        ? {
+            full_name: f.fullName, pickup: true,
+            line1: `PICKUP: ${PICKUP.houseNo} ${PICKUP.street}, nearest bus stop ${PICKUP.busStop}`, line2: "",
+            city: PICKUP.lga, region: PICKUP.state, postal_code: "", country_code: market,
+          }
+        : {
+            full_name: f.fullName, line1: f.line1, line2: f.line2 ?? "", city: f.city,
+            region: f.region ?? "", postal_code: f.postalCode ?? "", country_code: market,
+          },
       status: "awaiting_payment",
       payment_status: "pending",
     })

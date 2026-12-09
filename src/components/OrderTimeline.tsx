@@ -11,7 +11,17 @@ export const STATUS_LABEL: Record<string, string> = {
   refunded: "Refunded",
 };
 
-const STEPS = [
+/** Pickup orders use different words for the last steps. */
+export function statusLabel(status: string, pickup?: boolean) {
+  if (pickup) {
+    if (status === "shipped") return "On its way to the pickup point";
+    if (status === "out_for_delivery") return "Ready for pickup";
+    if (status === "delivered") return "Collected";
+  }
+  return STATUS_LABEL[status] ?? status;
+}
+
+const STEPS_DELIVERY = [
   "Payment confirmed",
   "Preparing your order",
   "Shipped",
@@ -30,7 +40,7 @@ const RANK: Record<string, number> = {
 };
 
 /** Visual progress of an order, from payment to delivery. */
-export default function OrderTimeline({ status }: { status: string }) {
+export default function OrderTimeline({ status, pickup }: { status: string; pickup?: boolean }) {
   if (status === "cancelled") return <p className="text-sm">This order was cancelled.</p>;
   if (status === "refunded") return <p className="text-sm">This order was refunded.</p>;
   if (status === "awaiting_payment") {
@@ -38,6 +48,9 @@ export default function OrderTimeline({ status }: { status: string }) {
   }
 
   const current = RANK[status] ?? 0;
+  const STEPS = pickup
+    ? ["Payment confirmed", "Preparing your order", "On its way to the pickup point", "Ready for pickup", "Collected"]
+    : STEPS_DELIVERY;
   return (
     <div>
       {status === "return_requested" && <p className="mb-4 text-sm">A return has been requested for this order.</p>}

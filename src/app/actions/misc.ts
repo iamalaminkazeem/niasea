@@ -3,14 +3,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { allow } from "@/lib/rateLimit";
 import { getUser } from "@/lib/auth";
 import { getMarket } from "@/lib/markets";
 
 export async function subscribeNewsletter(formData: FormData) {
+  if (!(await allow("newsletter-ip", 5, 3600))) redirect("/?newsletter=invalid#newsletter");
   const email = z.string().email().safeParse(formData.get("email"));
   if (!email.success) redirect("/?newsletter=invalid#newsletter");
-  const supabase = await createClient();
-  await supabase.from("newsletter_subscribers").upsert({ email: email.data, market_code: await getMarket() });
+  // Admin client so someone who unsubscribed earlier can sign up again.
+  await createAdminClient()
+    .from("newsletter_subscribers")
+    .upsert({ email: email.data.toLowerCase(), market_code: await getMarket(), unsubscribed_at: null });
   redirect("/?newsletter=ok#newsletter");
 }
 

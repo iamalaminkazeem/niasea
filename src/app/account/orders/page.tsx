@@ -4,7 +4,7 @@ import { getUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatMoney } from "@/lib/money";
 import type { MarketCode } from "@/lib/markets";
-import { STATUS_LABEL } from "@/components/OrderTimeline";
+import { statusLabel } from "@/components/OrderTimeline";
 
 export const metadata = { title: "My orders", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function MyOrders() {
   const supabase = await createClient();
   const { data: orders } = await supabase
     .from("orders")
-    .select("id,order_number,status,total_minor,market_code,created_at,order_items(product_name,quantity)")
+    .select("id,order_number,status,shipping_method,total_minor,market_code,created_at,order_items(product_name,quantity)")
     .order("created_at", { ascending: false });
 
   return (
@@ -40,7 +40,7 @@ export default async function MyOrders() {
             <li key={o.id} className="bg-white p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium">{o.order_number}</span>
-                <span className="rounded-full border border-taupe px-3 py-0.5 text-xs">{STATUS_LABEL[o.status] ?? o.status}</span>
+                <span className="rounded-full border border-taupe px-3 py-0.5 text-xs">{statusLabel(o.status, o.shipping_method === "pickup")}</span>
               </div>
               <p className="mt-2 text-taupe">{summary}</p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">

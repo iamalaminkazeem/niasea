@@ -77,6 +77,10 @@ For Nigeria, our current estimated delivery window is 7–10 working days. Inter
 
 Eligible products may be returned within 7 days of delivery, provided they meet our conditions. See our [returns and refunds policy](/returns-policy).
 
+## Can I pick up my order?
+
+Yes, in Nigeria. Choose **Pickup** at checkout (a ₦303 pickup fee applies). We email you when your order is ready. Bring your receipt and order number to collect. See our [shipping policy](/shipping-policy) for the address and steps.
+
 ## How can I track my order?
 
 Where tracking is available, shipment details will be shared with you. You can also use the private link in your order confirmation email, or sign in and open your account.
@@ -127,6 +131,21 @@ Delivery availability will depend on the destination and shipping options availa
 - **United States:** Delivery estimate to be confirmed before international shipping is enabled.
 
 Delivery estimates are not guaranteed and may be affected by courier operations, customs procedures, public holidays and other circumstances outside our control.
+
+## Pickup (Nigeria only)
+
+Customers in Nigeria can choose **Pickup** at checkout instead of delivery to their address. A pickup fee of ₦303 applies. Pickup is not yet available for the United Kingdom or the United States.
+
+**Pickup location:** 11 Muritala Street, nearest bus stop: Peace Mass Transit, Amuwo Odofin, Lagos State.
+
+### How to collect your order
+
+- Wait for our "ready for pickup" email. Please do not come before you receive it.
+- Bring your receipt: the order confirmation email, or your order page, on your phone or printed.
+- Bring your order number and the name and phone number you used at checkout.
+- Bring a valid ID. If someone collects for you, they must show your order number and receipt.
+- Check your items before you leave the pickup point.
+- If anything is wrong, or you cannot find the place, contact us on WhatsApp: [+234 807 901 5057](https://wa.me/2348079015057).
 
 ## Shipping fees
 

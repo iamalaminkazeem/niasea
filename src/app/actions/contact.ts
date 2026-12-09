@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
+import { allow } from "@/lib/rateLimit";
 
 const Schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -15,6 +16,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export async function submitContact(formData: FormData) {
   // Hidden field that real visitors never fill in; bots often do.
   if (String(formData.get("website") ?? "")) redirect("/contact?sent=1");
+
+  if (!(await allow("contact-ip", 5, 3600))) redirect("/contact?error=You+have+sent+several+messages+recently.+Please+try+again+later");
 
   const parsed = Schema.safeParse({
     name: formData.get("name"),
