@@ -12,261 +12,423 @@ export const PAGE_DEFAULTS: PageDef[] = [
     slug: "about",
     title: "About NIASEA",
     group: "Company",
-    body: `NIASEA is an international fashion destination built around accessibility, personal style and convenient shopping.
+    body: `NIASEA is a modern fashion marketplace built around one simple idea: great style should be accessible to everyone.
 
-Our goal is to make fashionable choices available to customers across Nigeria, the United States and the United Kingdom.
+We believe fashion is more than clothing. It's a way to express individuality, confidence and personality. Whether you're looking for everyday essentials, stylish outfits, footwear or accessories, NIASEA brings different styles together in one convenient shopping destination.
 
-## What we offer
+Our collections are designed to serve women, men, children and babies, with a growing range of clothing, shoes, bags and accessories.
 
-Curated fashion for women, men, children and babies, across budget, mid-range and premium price points.
+We combine modern fashion, accessible pricing and a convenient online shopping experience to make discovering your next favourite look easier.
 
-## Our story
+Our vision is to build a fashion destination where everyone can find something that reflects their personal style without stretching their budget.
 
-[[ADD YOUR STORY: who you are and why you started NIASEA]]
+**NIASEA — Style Within Reach.**
 
-## Get in touch
+## What we stand for
 
-Questions? Visit our [contact page](/contact).`,
+- **Accessibility:** Fashion that is accessible to different budgets and lifestyles.
+- **Style:** Modern, versatile and fashionable collections.
+- **Convenience:** An easy and enjoyable online shopping experience.
+- **Variety:** Fashion choices for different ages, preferences and occasions.
+- **Customer experience:** Making every interaction with NIASEA simple, reliable and welcoming.
+
+Welcome to NIASEA. We're glad you're here.`,
   },
   {
     slug: "contact",
     title: "Contact us",
     group: "Help",
-    body: `Questions about an order, a product or delivery? Send us a message below and we will reply by email.
+    body: `Have a question about a product, an order, payment, delivery or anything else? Our customer support team is available to assist you. Send us a message below, or reach us directly:
 
-[[ADD YOUR BUSINESS EMAIL, PHONE NUMBER AND OPENING HOURS]]`,
+- **Customer support email:** [support@niasea.com](mailto:support@niasea.com)
+- **Phone / WhatsApp:** [+234 807 901 5057](https://wa.me/2348079015057)
+- **Support hours:** Monday to Saturday, 9:00 AM to 6:00 PM
+- **Response time:** We aim to respond to enquiries within 24 hours during our operating days.
+
+For order-related enquiries, please include your order number so we can assist you faster.
+
+We appreciate your trust in NIASEA.`,
   },
   {
     slug: "faq",
     title: "Frequently asked questions",
     group: "Help",
-    body: `## How do I pay?
+    body: `## How do I place an order?
 
-All orders are paid in full online before we process them. We do not offer pay on delivery. See our [payment policy](/payment-policy).
+Browse our collections, select your preferred products, choose available sizes and colours, add them to your cart and proceed to checkout.
 
-## Which countries do you deliver to?
+## Which countries does NIASEA serve?
 
-[[LIST THE COUNTRIES YOU DELIVER TO TODAY]]
+NIASEA is preparing to serve customers in Nigeria, the United Kingdom and the United States. Available destinations will be shown at checkout.
+
+## Can I pay when my order arrives?
+
+No. NIASEA currently requires successful payment before an order can be processed. See our [payment policy](/payment-policy).
+
+## How long does order processing take?
+
+Our normal order processing time is 1–3 working days after payment confirmation.
 
 ## How long does delivery take?
 
-[[DELIVERY TIMES PER COUNTRY]] See our [shipping policy](/shipping-policy) for details.
+For Nigeria, our current estimated delivery window is 7–10 working days. International delivery estimates will be published once confirmed. See our [shipping policy](/shipping-policy).
 
-## How can I check my order?
+## Can I return a product?
 
-Use the private link in your order confirmation email, or sign in and open your account.
+Eligible products may be returned within 7 days of delivery, provided they meet our conditions. See our [returns and refunds policy](/returns-policy).
 
-## Can I return an item?
+## How can I track my order?
 
-See our [returns policy](/returns-policy).
+Where tracking is available, shipment details will be shared with you. You can also use the private link in your order confirmation email, or sign in and open your account.
 
-## How do I contact you?
+## How do I contact customer support?
 
-Use our [contact page](/contact). [[ADD YOUR BUSINESS EMAIL AND REPLY TIME]]`,
+- **Email:** [support@niasea.com](mailto:support@niasea.com)
+- **WhatsApp:** [+234 807 901 5057](https://wa.me/2348079015057)
+
+Our customer support hours are Monday to Saturday, 9am to 6pm. You can also use our [contact page](/contact).
+
+## Will I receive an email after purchasing?
+
+Yes. Once your payment has been successfully verified, we intend to send an order confirmation and appreciation email.
+
+## Will I receive emails about new products?
+
+Customers who subscribe to our marketing emails may receive weekly Wednesday updates about new arrivals, featured products and NIASEA collections. You can unsubscribe at any time using the link in the email.
+
+Thank you for choosing NIASEA. Style Within Reach.`,
   },
   {
     slug: "shipping-policy",
     title: "Shipping policy",
     group: "Help",
-    body: `## Processing time
+    body: `At NIASEA, we aim to make receiving your purchases as convenient as possible.
 
-[[HOW MANY WORKING DAYS BEFORE AN ORDER SHIPS]]
+## Order processing
 
-## Nigeria
+Orders are generally processed within 1–3 working days after successful payment confirmation.
 
-- Delivery time: [[DAYS]]
-- Delivery cost: shown at checkout
-- Couriers: [[NAMES OF COURIERS]]
+Processing time covers order verification, preparation and dispatch arrangements. Orders placed during weekends, public holidays or periods of high demand may require additional processing time.
 
-## United States
+## Delivery locations
 
-- Delivery time: [[DAYS]]
-- Delivery cost: shown at checkout
-- Couriers: [[NAMES OF COURIERS]]
-- Customs, duties and taxes: [[WHO PAYS AND WHEN]]
+NIASEA is preparing to serve customers in:
 
-## United Kingdom
+- Nigeria
+- United Kingdom
+- United States
 
-- Delivery time: [[DAYS]]
-- Delivery cost: shown at checkout
-- Couriers: [[NAMES OF COURIERS]]
-- Customs, duties and taxes: [[WHO PAYS AND WHEN]]
+Delivery availability will depend on the destination and shipping options available at checkout.
 
-## Tracking
+## Estimated delivery times
 
-When your order ships we email you, with tracking details where they are available.
+- **Nigeria:** Approximately 7–10 working days.
+- **United Kingdom:** Delivery estimate to be confirmed before international shipping is enabled.
+- **United States:** Delivery estimate to be confirmed before international shipping is enabled.
 
-## Late, damaged or lost orders
+Delivery estimates are not guaranteed and may be affected by courier operations, customs procedures, public holidays and other circumstances outside our control.
 
-[[WHAT CUSTOMERS SHOULD DO AND HOW QUICKLY YOU WILL RESPOND]]
+## Shipping fees
 
-## Shipping restrictions
+Customers are responsible for applicable shipping charges unless a free-shipping promotion or offer is expressly provided.
 
-[[ANY ITEMS OR PLACES YOU CANNOT SHIP TO]]`,
+The shipping cost will be displayed or communicated before payment is completed.
+
+## Tracking and delivery updates
+
+Where tracking is available, customers will receive shipment information or updates to help them follow their orders.
+
+## Delivery issues
+
+If your order is delayed, appears lost or arrives with a delivery issue, please contact our support team with your order number at [support@niasea.com](mailto:support@niasea.com).
+
+We will work with the relevant delivery partner to investigate and assist.
+
+## Important information
+
+Please ensure that your delivery address, phone number and other contact information are accurate when placing an order. NIASEA cannot guarantee successful delivery where incorrect or incomplete information has been provided.`,
   },
   {
     slug: "returns-policy",
     title: "Returns and refunds",
     group: "Help",
-    body: `## Return window
+    body: `At NIASEA, we want you to be satisfied with your purchase.
 
-You can request a return within [[NUMBER]] days of delivery.
+## Returns
 
-## What can be returned
+If an item does not meet your expectations, you may request a return within 7 days of delivery, subject to the conditions below.
 
-[[CONDITION REQUIRED, FOR EXAMPLE UNWORN WITH TAGS]]
+### Return conditions
 
-## What cannot be returned
+To qualify for a return:
 
-[[ITEMS NOT ELIGIBLE, FOR EXAMPLE UNDERWEAR OR SWIMWEAR FOR HYGIENE REASONS]]
+- The item must be unused and unworn.
+- The item must be undamaged.
+- Original tags, labels and packaging must remain intact.
+- The item must be returned in the same condition in which it was delivered.
+- Proof of purchase or an order number must be provided.
 
-## How to request a return
+Items showing signs of use, washing, alteration or damage caused after delivery may not qualify for a return.
 
-Sign in, open your account, find your order and choose Request return. We will reply by email with the next steps.
+### Items that may not be returned
 
-## Return shipping
+For hygiene and safety reasons, certain products may be excluded from returns, including underwear, intimate apparel and other hygiene-sensitive products, except where applicable law requires otherwise.
 
-[[WHO PAYS FOR RETURN SHIPPING AND WHERE ITEMS ARE SENT]]
+### Incorrect or damaged items
+
+If you receive an incorrect, defective or damaged item, contact us as soon as possible with your order number and clear photographs or videos showing the issue.
+
+We will review the complaint and advise on the appropriate resolution.
+
+### How to request a return
+
+- Contact [support@niasea.com](mailto:support@niasea.com) or our [WhatsApp support number](https://wa.me/2348079015057).
+- Provide your order number and reason for the return.
+- Share photographs where necessary.
+- Wait for return instructions and approval before sending the item back.
+
+Please do not send items to an address without receiving return instructions.
+
+### Return shipping
+
+Return shipping arrangements and responsibility for return costs will be communicated when your return request is reviewed.
+
+Nothing in this policy limits rights customers may have under applicable consumer protection laws.
 
 ## Refunds
 
-[[HOW LONG REFUNDS TAKE AND HOW THEY ARE PAID, FOR EXAMPLE BACK TO THE ORIGINAL PAYMENT METHOD]]
+We aim to handle eligible refund requests fairly and transparently.
 
-## Damaged or wrong items
+### Refund eligibility
 
-[[WHAT TO DO IF AN ITEM ARRIVES DAMAGED OR INCORRECT]]`,
+Refunds may be considered where:
+
+- An eligible returned item has been received and inspected.
+- An order cannot be fulfilled.
+- A customer receives an incorrect or defective product.
+- A refund is otherwise required under applicable law.
+
+### Refund process
+
+- Contact our customer support team.
+- Provide your order number and details of the issue.
+- Where a return is required, follow the return instructions.
+- Once the returned item has been received and inspected, we will communicate the outcome.
+- Approved refunds will be sent to the original payment method where possible.
+
+### Refund processing time
+
+Approved refunds are initiated after the inspection and approval process.
+
+The time it takes for the funds to appear in your account may depend on your payment provider or financial institution.
+
+### Important information
+
+Shipping charges may not be refundable unless the refund relates to an issue for which reimbursement is required under applicable law or has otherwise been approved by NIASEA.
+
+For refund enquiries, contact [support@niasea.com](mailto:support@niasea.com).`,
   },
   {
     slug: "payment-policy",
     title: "Payment policy",
     group: "Help",
-    body: `## All orders are prepaid
+    body: `NIASEA aims to provide a convenient and secure payment experience.
 
-Every order at NIASEA is paid in full online before it is processed.
+## Accepted payment methods
 
-We do **not** offer pay on delivery, cash on delivery, payment on receipt, payment after delivery or any other deferred payment option.
+Available payment methods depend on your selected shopping market and will be displayed during checkout.
 
-## When your order is confirmed
+Our planned payment arrangements include:
 
-Your order is confirmed only after your payment has been verified by our payment provider. We then email you a confirmation.
+- **Nigeria:** Paystack-supported payment methods, subject to availability at checkout.
+- **United Kingdom and United States:** Payment methods supported by our configured payment provider, subject to availability at checkout.
 
-## Prices and currency
+## Payment confirmation
 
-Prices are set separately for each country and shown in that country's currency: Nigerian naira (NGN), US dollars (USD) or British pounds (GBP).
+Orders are processed after successful payment confirmation.
 
-## Payment methods
+Customers may receive an order confirmation or appreciation email after their payment has been successfully verified.
 
-[[LIST THE PAYMENT METHODS YOU ACCEPT IN EACH COUNTRY]]
+## Pay on delivery
 
-## Card security
+NIASEA currently does not offer Pay on Delivery.
 
-Payments are handled by secure third-party payment providers. We never see or store your full card number or security code.
+All orders must be paid for successfully before processing and dispatch.
 
-## If something goes wrong
+## Payment problems
 
-If your payment is not confirmed, your order is not processed. If money left your account but your order shows as unpaid, contact us at [[YOUR SUPPORT EMAIL]] with your order number.`,
+If your payment is successful but your order is not confirmed, please contact our support team with your transaction reference and order details.
+
+We will investigate and assist. Contact: [support@niasea.com](mailto:support@niasea.com)`,
   },
   {
     slug: "privacy-policy",
     title: "Privacy policy",
     group: "Legal",
-    body: `[[LEGAL REVIEW: have this policy checked by a qualified lawyer for Nigeria, the UK and the US, then delete this line]]
+    body: `NIASEA respects your privacy and is committed to handling personal information responsibly.
 
-## Who we are
+This Privacy Policy explains how we collect, use, store and protect information when you visit our website or purchase from us.
 
-[[YOUR LEGAL BUSINESS NAME, ADDRESS AND PRIVACY CONTACT EMAIL]]
+## Information we collect
 
-## What we collect
+Depending on how you use our website, we may collect:
 
-- Account details: name, email address and password (stored securely, never in plain text).
-- Order details: items, delivery address, phone number and payment reference. We do not store card numbers.
-- Messages you send us through the contact form.
-- Technical data needed to run the site, such as cookies that keep you signed in and remember your cart and country.
+- Full name
+- Email address
+- Phone number
+- Billing and delivery addresses
+- Order and transaction information
+- Shopping preferences
+- Customer support communications
+- Website usage and device information
 
-## How we use it
+Payment card information is handled through our payment providers according to their security arrangements. NIASEA does not intend to store customers' complete card details on its own systems.
 
-- To process and deliver your orders and send order emails.
-- To manage your account and answer your questions.
-- To keep the site secure and prevent fraud.
-- [[ADD MARKETING USE ONLY IF YOU SEND MARKETING EMAILS, AND EXPLAIN HOW TO OPT OUT]]
+## How we use your information
 
-## Who we share it with
+We may use your information to:
 
-We share only what is needed with: payment providers, our email provider, our hosting and database providers, image hosting, and delivery and fulfilment partners. [[LIST YOUR ACTUAL PROVIDERS]]
+- Process and fulfil orders.
+- Confirm payments and send order updates.
+- Arrange delivery.
+- Respond to customer enquiries.
+- Manage returns, exchanges and refunds.
+- Improve our website and services.
+- Detect and prevent fraud.
+- Send marketing emails where you have given the necessary consent.
 
-## International transfers
+## Order and transaction emails
 
-Your data may be processed in countries other than your own. [[EXPLAIN SAFEGUARDS]]
+Customers may receive essential emails relating to their purchases, including payment confirmations, order acknowledgements, dispatch notifications and other important service updates.
 
-## How long we keep it
+## Marketing communications
 
-[[RETENTION PERIODS]]
+Customers who consent to marketing communications may receive emails about:
 
-## Your rights
+- New arrivals.
+- Featured products.
+- Special promotions.
+- Fashion collections.
+- Updates and announcements.
 
-Depending on where you live, you may have the right to access, correct or delete your data, or to object to some uses. To make a request, contact us at [[PRIVACY CONTACT EMAIL]].
+We plan to send a weekly Wednesday newsletter to customers who have opted in.
 
-## Children
+Customers may unsubscribe from marketing emails at any time using the unsubscribe link provided.
 
-[[YOUR POSITION ON CHILDREN'S DATA]]
+## Cookies and analytics
 
-## Changes
+Our website may use cookies, analytics services and advertising technologies to understand website activity, improve performance and measure marketing campaigns.
 
-We may update this policy and will change the date below when we do.`,
+Where required, we will request consent before using non-essential cookies or similar technologies. See our [cookie notice](/cookie-notice).
+
+## Sharing information
+
+We may share necessary information with trusted service providers, including:
+
+- Payment processors.
+- Delivery and logistics companies.
+- Website hosting and technology providers.
+- Analytics and marketing service providers.
+
+We do not sell customers' personal information to third parties.
+
+## Data security
+
+We use reasonable technical and organisational measures to protect personal information against unauthorised access, loss, misuse or disclosure.
+
+However, no online system can guarantee absolute security.
+
+## Your privacy rights
+
+Depending on applicable law, you may have rights to request access to, correction of or deletion of your personal information, and to withdraw consent for certain uses.
+
+You may contact us with privacy-related requests.
+
+**Privacy contact:** [support@niasea.com](mailto:support@niasea.com)
+
+## Policy updates
+
+We may update this Privacy Policy when our services, technology or legal obligations change. Updated versions will be published on our website.`,
   },
   {
     slug: "terms-of-service",
     title: "Terms of service",
     group: "Legal",
-    body: `[[LEGAL REVIEW: have these terms checked by a qualified lawyer, then delete this line]]
+    body: `Welcome to NIASEA. By accessing or purchasing through our website, you agree to these Terms and Conditions.
 
-## About these terms
+Please read them carefully before using our services.
 
-These terms apply when you use this website and buy from us. [[YOUR LEGAL BUSINESS NAME AND ADDRESS]]
+## 1. About NIASEA
 
-## Orders and prices
+NIASEA is a fashion marketplace operated by IFENIASSE LIMITED.
 
-Prices are set separately for each country. An order is confirmed only after your payment has been verified. We may cancel an order if an item is unavailable or a price was shown in error, and we will refund any payment you made for it.
+## 2. Product information
 
-## Payment
+We aim to provide accurate product descriptions, photographs, prices, sizes and other product information.
 
-All orders are paid in full online before processing. We do not offer pay on delivery. See our [payment policy](/payment-policy).
+Colours may appear slightly different depending on screen settings and lighting.
 
-## Delivery
+Product availability may change without notice.
 
-See our [shipping policy](/shipping-policy).
+## 3. Prices and payments
 
-## Returns and refunds
+All displayed prices and applicable currency information will be shown on the website.
 
-See our [returns policy](/returns-policy).
+Customers must complete payment before an order can be processed.
 
-## Your account
+NIASEA does not currently offer Pay on Delivery.
 
-Keep your login details safe. You are responsible for activity on your account.
+We reserve the right to correct genuine pricing or listing errors, subject to applicable law.
 
-## Acceptable use
+## 4. Orders and acceptance
 
-Do not misuse the site, attempt to access areas you are not allowed to, or copy our photography and content without permission.
+Submitting an order does not automatically guarantee acceptance.
 
-## Product information
+An order may be subject to availability, payment verification and other necessary checks.
 
-[[ANY STATEMENT ABOUT COLOURS, SIZES AND PRODUCT DESCRIPTIONS BEING APPROXIMATE]]
+If we cannot fulfil a paid order, we will contact the customer and arrange an appropriate resolution, including a refund where applicable.
 
-## Our responsibility
+## 5. Shipping and delivery
 
-[[LIMITS OF LIABILITY, WRITTEN OR APPROVED BY A LAWYER]]
+Delivery estimates are provided as guidance and may be affected by circumstances outside our control.
 
-## Governing law
+Customers are responsible for providing accurate delivery details.
 
-[[WHICH COUNTRY'S LAW APPLIES]]
+## 6. Returns and refunds
 
-## Changes
+Returns and refunds are handled according to our published [returns and refunds policy](/returns-policy).
 
-We may update these terms. The version published here applies to new orders.
+Nothing in these Terms removes any mandatory consumer rights.
 
-## Contact
+## 7. Website use
 
-Use our [contact page](/contact).`,
+Customers agree not to misuse our website, interfere with its operation, attempt unauthorised access or engage in fraudulent activity.
+
+## 8. Intellectual property
+
+Website content, branding, logos, graphics, product descriptions and other materials belonging to NIASEA may not be copied, reproduced or commercially used without permission.
+
+## 9. Limitation of liability
+
+To the extent permitted by applicable law, NIASEA will not be responsible for indirect losses arising from website interruptions or circumstances beyond our reasonable control.
+
+Nothing in these Terms excludes liability that cannot legally be excluded.
+
+## 10. Changes to these terms
+
+We may update these Terms from time to time. Updated Terms will be published on our website.
+
+## 11. Governing law
+
+These Terms are intended to be governed by the laws of the Federal Republic of Nigeria, subject to mandatory consumer protection laws that may apply in the customer's country.
+
+## 12. Contact
+
+For questions about these Terms:
+
+- **Email:** [support@niasea.com](mailto:support@niasea.com)
+- **Phone:** +234 814 692 8382
+- **WhatsApp:** [+234 807 901 5057](https://wa.me/2348079015057)`,
   },
   {
     slug: "cookie-notice",
@@ -282,7 +444,7 @@ Use our [contact page](/contact).`,
 
 ## What we do not use
 
-We do not currently use advertising cookies. [[UPDATE THIS PAGE IF YOU ADD ANALYTICS OR ADVERTISING TOOLS]]
+We do not currently use advertising cookies. If this changes, we will update this page and ask for your consent where required.
 
 ## Controlling cookies
 
@@ -292,26 +454,48 @@ You can delete cookies in your browser settings. If you block the essential ones
     slug: "size-guide",
     title: "Size guide",
     group: "Help",
-    body: `Sizes can vary between brands, so check the product page for details before you order.
+    body: `At NIASEA, we want you to shop with confidence.
 
-## Women's clothing
+Our products may come from different manufacturers, so sizing can vary between styles and suppliers.
 
-[[ADD YOUR SIZE CHART]]
+## Clothing sizes
 
-## Men's clothing
+We use standard international size references where available. Common size labels include:
 
-[[ADD YOUR SIZE CHART]]
+- **XS:** Extra Small
+- **S:** Small
+- **M:** Medium
+- **L:** Large
+- **XL:** Extra Large
+- **XXL:** Double Extra Large
 
-## Children's and baby clothing
+## Measurements matter
 
-[[ADD YOUR SIZE CHART]]
+For the best fit, always check the measurements displayed on the individual product page.
 
-## Shoes
+Depending on the item, measurements may include:
 
-[[ADD YOUR SHOE SIZE CONVERSION: NIGERIA/UK, US AND EU]]
+- Bust or chest
+- Waist
+- Hips
+- Shoulder width
+- Sleeve length
+- Garment length
+- Inseam
 
-## How to measure
+We recommend checking the individual product measurements rather than relying on your usual size alone.
 
-[[ADD MEASURING TIPS]]`,
+## Footwear sizes
+
+Shoe sizes may vary by manufacturer and region.
+
+Where applicable, product pages will display the available size system and conversion information.
+
+## Need help?
+
+If you are unsure about your size, contact our support team before placing your order.
+
+- **Email:** [support@niasea.com](mailto:support@niasea.com)
+- **WhatsApp:** [+234 807 901 5057](https://wa.me/2348079015057)`,
   },
 ];

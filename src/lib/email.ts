@@ -11,6 +11,7 @@ export async function sendEmail(p: {
   html: string;
   text: string;
   replyTo?: string;
+  headers?: Record<string, string>;
 }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
@@ -28,6 +29,7 @@ export async function sendEmail(p: {
         html: p.html,
         text: p.text,
         reply_to: p.replyTo,
+        headers: p.headers,
       }),
     });
     if (!res.ok) {
