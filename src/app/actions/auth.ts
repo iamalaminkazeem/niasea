@@ -25,7 +25,7 @@ export async function signIn(formData: FormData) {
 }
 
 export async function signUp(formData: FormData) {
-  if (!(await allow("signup-ip", 5, 3600))) redirect(`/login?error=${encodeURIComponent(TOO_MANY)}`);
+  if (!(await allow("signup-ip", 5, 3600))) redirect(`/login?mode=signup&error=${encodeURIComponent(TOO_MANY)}`);
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email: String(formData.get("email")),
@@ -35,7 +35,7 @@ export async function signUp(formData: FormData) {
       emailRedirectTo: `${siteUrl()}/auth/callback`,
     },
   });
-  if (error) redirect(`/login?error=${encodeURIComponent(error.message)}`);
+  if (error) redirect(`/login?mode=signup&error=${encodeURIComponent(error.message)}`);
   redirect("/login?message=Check+your+email+to+confirm+your+account");
 }
 

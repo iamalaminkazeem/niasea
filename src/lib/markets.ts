@@ -7,7 +7,7 @@ export const MARKETS = {
 } as const;
 
 export type MarketCode = keyof typeof MARKETS;
-export const DEFAULT_MARKET: MarketCode = "US";
+export const DEFAULT_MARKET: MarketCode = "NG"; // everyone starts in Nigeria; they can switch country in the header
 export const MARKET_COOKIE = "niasea_market";
 export const SUGGESTED_COOKIE = "niasea_suggested";
 

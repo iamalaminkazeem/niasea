@@ -3,6 +3,9 @@ import { MARKETS, getMarket, getSuggestedMarket, hasChosenMarket } from "@/lib/m
 
 /** Shown once, only until the customer has picked a country. Never switches anything by itself. */
 export async function MarketBanner() {
+  // Nigeria is the default for everyone. Turn the "Shopping from the US/UK? Switch" nudge back on by
+  // setting NEXT_PUBLIC_SHOW_MARKET_SUGGESTION=true once UK/US are ready to sell.
+  if (process.env.NEXT_PUBLIC_SHOW_MARKET_SUGGESTION !== "true") return null;
   const current = await getMarket();
   const suggested = await getSuggestedMarket();
   const chosen = await hasChosenMarket();
