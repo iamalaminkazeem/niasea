@@ -11,6 +11,7 @@ import { computeTotals } from "@/lib/pricing";
 import { nomba, paystack, siteUrl } from "@/lib/payments/providers";
 import { allow } from "@/lib/rateLimit";
 import { PICKUP, pickupAvailable } from "@/lib/pickup";
+import { NG_STATES } from "@/lib/ngStates";
 
 const Schema = z.object({
   email: z.string().email(),
@@ -33,13 +34,16 @@ export async function startPayment(formData: FormData) {
   const market = await getMarket();
   const pickup = formData.get("method") === "pickup" && pickupAvailable(market);
   if (!pickup && ((f.line1 ?? "").trim().length < 3 || (f.city ?? "").trim().length < 2)) redirect("/checkout?error=Please+enter+your+delivery+address+and+city");
+  const state = !pickup && market === "NG" ? (f.region ?? "") : null;
+  if (state !== null && !NG_STATES.includes(state)) redirect("/checkout?error=Please+choose+your+state+first");
   const lines = await loadCartLines(market);
   if (!lines.length) redirect("/cart");
   if (lines.some((l) => l.problem)) redirect("/cart?error=Some+items+need+attention");
 
   // Prices come from the database, never from the browser.
   const subtotal = subtotalOf(lines);
-  const totals = await computeTotals(market, subtotal, f.code, pickup ? "pickup" : "delivery");
+  const totals = await computeTotals(market, subtotal, f.code, pickup ? "pickup" : "delivery", state);
+  if (totals.shippingPending) redirect("/checkout?error=Please+choose+your+state+first");
   if (totals.couponError) redirect(`/checkout?error=${encodeURIComponent(totals.couponError)}`);
   if (totals.total <= 0) redirect("/cart");
 

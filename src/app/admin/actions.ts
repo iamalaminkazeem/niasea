@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { toMinor } from "@/lib/money";
+import { NG_STATES, stateKey } from "@/lib/ngStates";
 import { uploadToImageKit, deleteFromImageKit } from "@/lib/imagekit";
 import { sendOrderStatusEmail } from "@/lib/orderEmails";
 import { notifyRestocked } from "@/lib/stockAlerts";
@@ -214,7 +215,29 @@ export async function saveSiteContent(formData: FormData) {
   const rows = [
     { key: "hero", value: { headline: str(formData, "hero_headline"), message: str(formData, "hero_message"), button_label: str(formData, "hero_button_label"), button_href: str(formData, "hero_button_href"), image } },
     { key: "announcement", value: { text: str(formData, "announcement_text"), active: formData.get("announcement_active") === "on" } },
-    { key: "shipping", value: Object.fromEntries(MARKET_CODES.map((m) => [m, { flat_minor: toMinor(formData.get(`ship_${m}`)) ?? 0 }])) },
+    {
+      key: "shipping",
+      value: Object.fromEntries(
+        MARKET_CODES.map((m) => {
+          const cfg: Record<string, unknown> = {
+            flat_minor: toMinor(formData.get(`ship_${m}`)) ?? 0,
+            free_over_minor: toMinor(formData.get(`free_${m}`)) ?? 0,
+          };
+          if (m === "NG") {
+            // one line per state: "Lagos | 2000"
+            const states: Record<string, number> = {};
+            for (const line of String(formData.get("ng_states") ?? "").split("\n")) {
+              const [name, fee] = line.split("|");
+              const minor = toMinor(fee ?? null);
+              const key = stateKey(name ?? "");
+              if (key && minor !== null && NG_STATES.some((s) => stateKey(s) === key)) states[key] = minor;
+            }
+            cfg.states = states;
+          }
+          return [m, cfg];
+        }),
+      ),
+    },
     { key: "shipping_info", value: { text: str(formData, "shipping_info") } },
     { key: "returns_info", value: { text: str(formData, "returns_info") } },
   ];

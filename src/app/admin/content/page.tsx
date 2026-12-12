@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { toMajor } from "@/lib/money";
+import { NG_STATES, stateKey } from "@/lib/ngStates";
 import { saveSiteContent } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -28,8 +29,30 @@ export default async function Content() {
         <label className="text-sm"><input type="checkbox" name="announcement_active" defaultChecked={!!ann.active} /> Show announcement</label>
       </fieldset>
       <fieldset className="grid gap-3 bg-white p-4 md:grid-cols-3">
-        <legend className="font-serif text-2xl">Flat shipping fee per market</legend>
-        {(["NG", "US", "GB"] as const).map((m) => <div key={m}><label className="label">{m}</label><input name={`ship_${m}`} defaultValue={toMajor(ship?.[m]?.flat_minor ?? 0)} className="input" /></div>)}
+        <legend className="font-serif text-2xl">Delivery fee per market</legend>
+        {(["NG", "US", "GB"] as const).map((m) => (
+          <div key={m} className="space-y-2">
+            <div>
+              <label className="label">{m}: standard fee{m === "NG" ? " (used for any state you do not list below)" : ""}</label>
+              <input name={`ship_${m}`} defaultValue={toMajor(ship?.[m]?.flat_minor ?? 0)} className="input" />
+            </div>
+            <div>
+              <label className="label">{m}: free delivery when the order is at least (0 = never free)</label>
+              <input name={`free_${m}`} defaultValue={toMajor(ship?.[m]?.free_over_minor ?? 0)} className="input" />
+            </div>
+          </div>
+        ))}
+      </fieldset>
+      <fieldset className="grid gap-3 bg-white p-4">
+        <legend className="font-serif text-2xl">Nigeria: delivery fee by state</legend>
+        <p className="text-sm text-taupe">One state per line, written as <code>Lagos | 2000</code>. States you leave out pay the standard Nigeria fee above. Leave this empty to charge one fee everywhere. Use these names: {NG_STATES.join(", ")}.</p>
+        <textarea
+          name="ng_states"
+          rows={10}
+          className="input"
+          placeholder={"Lagos | 2000\nOgun | 2500\nOyo | 3000"}
+          defaultValue={NG_STATES.filter((s) => ship?.NG?.states?.[stateKey(s)] !== undefined).map((s) => `${s} | ${toMajor(ship.NG.states[stateKey(s)])}`).join("\n")}
+        />
       </fieldset>
       <fieldset className="grid gap-3 bg-white p-4">
         <legend className="font-serif text-2xl">Product page text</legend>

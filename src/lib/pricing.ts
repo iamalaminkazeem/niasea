@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "./supabase/admin";
 import type { MarketCode } from "./markets";
 import { PICKUP, pickupAvailable } from "./pickup";
+import { stateKey } from "./ngStates";
 
 export type Totals = {
   subtotal: number;
@@ -11,16 +12,33 @@ export type Totals = {
   total: number;
   couponCode: string | null;
   couponError: string | null;
+  /** true while the delivery fee depends on a state the customer has not chosen yet */
+  shippingPending: boolean;
 };
 
-/** Shipping is configured by the admin in site_content key "shipping": {"NG":{"flat_minor":0},...} */
-async function shippingFor(market: MarketCode): Promise<number> {
+/**
+ * Shipping is set by the admin in site_content key "shipping":
+ * {"NG":{"flat_minor":0,"free_over_minor":0,"states":{"lagos":200000}}, "US":{...}, "GB":{...}}
+ * A state not listed pays the flat fee. free_over_minor (if above 0) makes delivery free for bigger orders.
+ */
+async function shippingFor(market: MarketCode, orderValue: number, state?: string | null): Promise<{ amount: number; pending: boolean }> {
   const admin = createAdminClient();
   const { data } = await admin.from("site_content").select("value").eq("key", "shipping").maybeSingle();
-  return Number((data?.value as any)?.[market]?.flat_minor ?? 0);
+  const cfg = (data?.value as any)?.[market] ?? {};
+  const flat = Number(cfg.flat_minor ?? 0);
+  const states: Record<string, number> = cfg.states ?? {};
+  const free = Number(cfg.free_over_minor ?? 0);
+
+  if (free > 0 && orderValue >= free) return { amount: 0, pending: false };
+  if (market === "NG" && Object.keys(states).length > 0) {
+    if (!state) return { amount: 0, pending: true };
+    const fee = states[stateKey(state)];
+    return { amount: Number(fee ?? flat), pending: false };
+  }
+  return { amount: flat, pending: false };
 }
 
-export async function computeTotals(market: MarketCode, subtotal: number, couponCode?: string | null, method: "delivery" | "pickup" = "delivery"): Promise<Totals> {
+export async function computeTotals(market: MarketCode, subtotal: number, couponCode?: string | null, method: "delivery" | "pickup" = "delivery", state?: string | null): Promise<Totals> {
   const admin = createAdminClient();
   let discount = 0;
   let appliedCode: string | null = null;
@@ -44,10 +62,19 @@ export async function computeTotals(market: MarketCode, subtotal: number, coupon
   }
 
   const usePickup = method === "pickup" && pickupAvailable(market);
-  const shipping = subtotal <= 0 ? 0 : usePickup ? PICKUP.feeMinor : await shippingFor(market);
+  let shipping = 0;
+  let shippingPending = false;
+  if (subtotal > 0) {
+    if (usePickup) shipping = PICKUP.feeMinor;
+    else {
+      const s = await shippingFor(market, Math.max(subtotal - discount, 0), state);
+      shipping = s.amount;
+      shippingPending = s.pending;
+    }
+  }
   const { data: m } = await admin.from("markets").select("tax_rate_bps,tax_inclusive").eq("code", market).single();
   const taxable = Math.max(subtotal - discount, 0);
   const tax = m && !m.tax_inclusive ? Math.round((taxable * m.tax_rate_bps) / 10000) : 0;
 
-  return { subtotal, discount, shipping, tax, total: taxable + shipping + tax, couponCode: appliedCode, couponError };
+  return { subtotal, discount, shipping, tax, total: taxable + shipping + tax, couponCode: appliedCode, couponError, shippingPending };
 }

@@ -6,18 +6,22 @@ import { computeTotals } from "@/lib/pricing";
 import { getUser } from "@/lib/auth";
 import { startPayment } from "../actions/checkout";
 import { PICKUP, PICKUP_STEPS, pickupAddressText, pickupAvailable } from "@/lib/pickup";
+import { NG_STATES } from "@/lib/ngStates";
+import StateSelect from "@/components/StateSelect";
 
 export const metadata = { title: "Checkout" };
 export const dynamic = "force-dynamic";
 
-export default async function Checkout({ searchParams }: { searchParams: Promise<{ error?: string; code?: string; method?: string }> }) {
+export default async function Checkout({ searchParams }: { searchParams: Promise<{ error?: string; code?: string; method?: string; state?: string }> }) {
   const sp = await searchParams;
   const market = await getMarket();
   const lines = await loadCartLines(market);
   if (!lines.length || lines.some((l) => l.problem)) redirect("/cart");
   const pickup = pickupAvailable(market) && sp.method === "pickup";
-  const totals = await computeTotals(market, subtotalOf(lines), sp.code, pickup ? "pickup" : "delivery");
-  const choose = (m: string) => `/checkout?method=${m}${sp.code ? `&code=${encodeURIComponent(sp.code)}` : ""}`;
+  const state = market === "NG" && !pickup && NG_STATES.includes(sp.state ?? "") ? (sp.state as string) : "";
+  const totals = await computeTotals(market, subtotalOf(lines), sp.code, pickup ? "pickup" : "delivery", state);
+  const needState = market === "NG" && !pickup && !state;
+  const choose = (m: string) => `/checkout?method=${m}${sp.code ? `&code=${encodeURIComponent(sp.code)}` : ""}${m === "delivery" && sp.state ? `&state=${encodeURIComponent(sp.state)}` : ""}`;
   const user = await getUser();
   const method = market === "NG" ? "Card, bank transfer or USSD via Paystack" : "Secure online payment via Nomba";
 
@@ -43,6 +47,14 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
             </div>
           </div>
         )}
+        {market === "NG" && !pickup && (
+          <div>
+            <label className="label" htmlFor="state">Delivery state</label>
+            <StateSelect states={NG_STATES} value={state} />
+            <input type="hidden" name="region" value={state} />
+            <p className="mt-1 text-xs text-taupe">Pick your state first. The delivery fee depends on it.</p>
+          </div>
+        )}
         <div><label className="label" htmlFor="email">Email</label><input id="email" name="email" type="email" required defaultValue={user?.email ?? ""} className="input" /></div>
         <div><label className="label" htmlFor="fullName">Full name</label><input id="fullName" name="fullName" required className="input" autoComplete="name" /></div>
         <div><label className="label" htmlFor="phone">Phone</label><input id="phone" name="phone" required className="input" autoComplete="tel" /></div>
@@ -60,7 +72,7 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
             <div><label className="label" htmlFor="line2">Apartment, suite (optional)</label><input id="line2" name="line2" className="input" /></div>
             <div className="grid gap-4 md:grid-cols-3">
               <div><label className="label" htmlFor="city">City</label><input id="city" name="city" required className="input" /></div>
-              <div><label className="label" htmlFor="region">State / county</label><input id="region" name="region" className="input" /></div>
+              {market !== "NG" && <div><label className="label" htmlFor="region">State / county</label><input id="region" name="region" className="input" /></div>}
               <div><label className="label" htmlFor="postalCode">Postal code</label><input id="postalCode" name="postalCode" className="input" /></div>
             </div>
             <p className="text-sm text-taupe">Delivering to {MARKETS[market].name}. To ship elsewhere, change country in the header.</p>
@@ -71,10 +83,14 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
           <p className="text-taupe">{method}. You pay in full now, and your order is processed after payment is confirmed.</p>
         </div>
         {!user && <p className="text-xs text-taupe">Checking out as a guest. You will get a private link to follow your order. You can create an account any time.</p>}
-        <button className="btn w-full">Pay {formatMoney(totals.total, market)}</button>
+        <button className="btn w-full" disabled={totals.shippingPending || needState}>{totals.shippingPending || needState ? "Choose your state to see the total" : `Pay ${formatMoney(totals.total, market)}`}</button>
       </form>
 
       <aside className="h-fit bg-white p-6 text-sm">
+        <form id="state-form" action="/checkout" method="get">
+          <input type="hidden" name="method" value="delivery" />
+          {sp.code && <input type="hidden" name="code" value={sp.code} />}
+        </form>
         <h2 className="mb-3 text-xl">Order summary</h2>
         <ul className="space-y-2">
           {lines.map((l) => (
@@ -86,7 +102,7 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
         </ul>
         <dl className="mt-4 space-y-1 border-t border-taupe/30 pt-3">
           {totals.discount > 0 && <div className="flex justify-between"><dt>Discount</dt><dd>−{formatMoney(totals.discount, market)}</dd></div>}
-          <div className="flex justify-between"><dt>{pickup ? "Pickup fee" : "Shipping"}</dt><dd>{formatMoney(totals.shipping, market)}</dd></div>
+          <div className="flex justify-between"><dt>{pickup ? "Pickup fee" : "Shipping"}</dt><dd>{totals.shippingPending ? "Choose your state" : formatMoney(totals.shipping, market)}</dd></div>
           {totals.tax > 0 && <div className="flex justify-between"><dt>Tax</dt><dd>{formatMoney(totals.tax, market)}</dd></div>}
           <div className="flex justify-between text-base font-medium"><dt>Total</dt><dd>{formatMoney(totals.total, market)}</dd></div>
         </dl>

@@ -58,7 +58,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
         <dl className="space-y-2">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(totals.subtotal, market)}</dd></div>
           {totals.discount > 0 && <div className="flex justify-between"><dt>Discount</dt><dd>−{formatMoney(totals.discount, market)}</dd></div>}
-          <div className="flex justify-between"><dt>Shipping</dt><dd>{formatMoney(totals.shipping, market)}</dd></div>
+          <div className="flex justify-between"><dt>Shipping</dt><dd>{totals.shippingPending ? "Calculated at checkout" : formatMoney(totals.shipping, market)}</dd></div>
           {totals.tax > 0 && <div className="flex justify-between"><dt>Tax</dt><dd>{formatMoney(totals.tax, market)}</dd></div>}
           <div className="flex justify-between border-t border-taupe/30 pt-2 text-base font-medium"><dt>Total</dt><dd>{formatMoney(totals.total, market)}</dd></div>
         </dl>
