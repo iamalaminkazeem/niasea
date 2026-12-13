@@ -45,7 +45,7 @@ export default async function Content() {
       </fieldset>
       <fieldset className="grid gap-3 bg-white p-4">
         <legend className="font-serif text-2xl">Nigeria: delivery fee by state</legend>
-        <p className="text-sm text-taupe">One state per line, written as <code>Lagos | 2000</code>. States you leave out pay the standard Nigeria fee above. Leave this empty to charge one fee everywhere. Use these names: {NG_STATES.join(", ")}.</p>
+        <p className="text-sm text-taupe">One state per line, written as <code>Lagos | 2000</code>. Only the states you list here can order for delivery. Customers in any other state are not offered delivery (they can still choose pickup). Leave this box empty to deliver to every state at the standard fee above. Use these names: {NG_STATES.join(", ")}.</p>
         <textarea
           name="ng_states"
           rows={10}

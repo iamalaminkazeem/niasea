@@ -124,6 +124,8 @@ NIASEA is preparing to serve customers in:
 
 Delivery availability will depend on the destination and shipping options available at checkout.
 
+**Nigeria:** we currently deliver to Lagos, Ogun, Ondo, Osun, Oyo, Edo, FCT Abuja, Kebbi, Kogi and Kwara. If you are in another state, you can choose **Pickup** in Lagos (see below). We will add more states over time.
+
 ## Estimated delivery times
 
 - **Nigeria:** Approximately 7–10 working days.

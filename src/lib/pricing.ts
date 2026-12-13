@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "./supabase/admin";
 import type { MarketCode } from "./markets";
 import { PICKUP, pickupAvailable } from "./pickup";
-import { stateKey } from "./ngStates";
+import { NG_STATES, stateKey } from "./ngStates";
 
 export type Totals = {
   subtotal: number;
@@ -15,6 +15,18 @@ export type Totals = {
   /** true while the delivery fee depends on a state the customer has not chosen yet */
   shippingPending: boolean;
 };
+
+/**
+ * The Nigerian states we deliver to, as listed by the admin in "fee by state".
+ * Returns null when no states are listed (then delivery is allowed everywhere at the standard fee).
+ */
+export async function servedNgStates(): Promise<string[] | null> {
+  const admin = createAdminClient();
+  const { data } = await admin.from("site_content").select("value").eq("key", "shipping").maybeSingle();
+  const states: Record<string, number> = (data?.value as any)?.NG?.states ?? {};
+  if (Object.keys(states).length === 0) return null;
+  return NG_STATES.filter((s) => stateKey(s) in states);
+}
 
 /**
  * Shipping is set by the admin in site_content key "shipping":

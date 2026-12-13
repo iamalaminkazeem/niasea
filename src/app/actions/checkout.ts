@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/auth";
 import { getMarket, MARKETS } from "@/lib/markets";
 import { loadCartLines, subtotalOf } from "@/lib/cart";
-import { computeTotals } from "@/lib/pricing";
+import { computeTotals, servedNgStates } from "@/lib/pricing";
 import { nomba, paystack, siteUrl } from "@/lib/payments/providers";
 import { allow } from "@/lib/rateLimit";
 import { PICKUP, pickupAvailable } from "@/lib/pickup";
@@ -36,6 +36,10 @@ export async function startPayment(formData: FormData) {
   if (!pickup && ((f.line1 ?? "").trim().length < 3 || (f.city ?? "").trim().length < 2)) redirect("/checkout?error=Please+enter+your+delivery+address+and+city");
   const state = !pickup && market === "NG" ? (f.region ?? "") : null;
   if (state !== null && !NG_STATES.includes(state)) redirect("/checkout?error=Please+choose+your+state+first");
+  if (state) {
+    const served = await servedNgStates();
+    if (served && !served.includes(state)) redirect("/checkout?error=Sorry%2C+we+do+not+deliver+to+that+state+yet.+Please+choose+another+state+or+use+pickup");
+  }
   const lines = await loadCartLines(market);
   if (!lines.length) redirect("/cart");
   if (lines.some((l) => l.problem)) redirect("/cart?error=Some+items+need+attention");

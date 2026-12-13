@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getMarket, MARKETS } from "@/lib/markets";
 import { formatMoney } from "@/lib/money";
 import { loadCartLines, subtotalOf } from "@/lib/cart";
-import { computeTotals } from "@/lib/pricing";
+import { computeTotals, servedNgStates } from "@/lib/pricing";
 import { getUser } from "@/lib/auth";
 import { startPayment } from "../actions/checkout";
 import { PICKUP, PICKUP_STEPS, pickupAddressText, pickupAvailable } from "@/lib/pickup";
@@ -18,7 +18,9 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
   const lines = await loadCartLines(market);
   if (!lines.length || lines.some((l) => l.problem)) redirect("/cart");
   const pickup = pickupAvailable(market) && sp.method === "pickup";
-  const state = market === "NG" && !pickup && NG_STATES.includes(sp.state ?? "") ? (sp.state as string) : "";
+  const served = market === "NG" ? await servedNgStates() : null;
+  const stateList = served ?? NG_STATES;
+  const state = market === "NG" && !pickup && stateList.includes(sp.state ?? "") ? (sp.state as string) : "";
   const totals = await computeTotals(market, subtotalOf(lines), sp.code, pickup ? "pickup" : "delivery", state);
   const needState = market === "NG" && !pickup && !state;
   const choose = (m: string) => `/checkout?method=${m}${sp.code ? `&code=${encodeURIComponent(sp.code)}` : ""}${m === "delivery" && sp.state ? `&state=${encodeURIComponent(sp.state)}` : ""}`;
@@ -50,9 +52,9 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
         {market === "NG" && !pickup && (
           <div>
             <label className="label" htmlFor="state">Delivery state</label>
-            <StateSelect states={NG_STATES} value={state} />
+            <StateSelect states={stateList} value={state} />
             <input type="hidden" name="region" value={state} />
-            <p className="mt-1 text-xs text-taupe">Pick your state first. The delivery fee depends on it.</p>
+            <p className="mt-1 text-xs text-taupe">Pick your state first. The delivery fee depends on it.{served ? " We currently deliver to the states listed. Not in the list? Choose Pickup in Lagos instead." : ""}</p>
           </div>
         )}
         <div><label className="label" htmlFor="email">Email</label><input id="email" name="email" type="email" required defaultValue={user?.email ?? ""} className="input" /></div>
