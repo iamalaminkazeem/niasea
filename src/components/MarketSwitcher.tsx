@@ -1,5 +1,5 @@
 import { setMarket } from "@/app/actions/market";
-import { MARKETS, getMarket, getSuggestedMarket, hasChosenMarket } from "@/lib/markets";
+import { ENABLED_MARKETS, MARKETS, getMarket, getSuggestedMarket, hasChosenMarket } from "@/lib/markets";
 
 /** Shown once, only until the customer has picked a country. Never switches anything by itself. */
 export async function MarketBanner() {
@@ -9,7 +9,7 @@ export async function MarketBanner() {
   const current = await getMarket();
   const suggested = await getSuggestedMarket();
   const chosen = await hasChosenMarket();
-  if (!suggested || chosen || suggested === current) return null;
+  if (!suggested || chosen || suggested === current || !ENABLED_MARKETS.includes(suggested)) return null;
 
   return (
     <div className="bg-white text-xs md:text-sm">
@@ -26,6 +26,8 @@ export async function MarketBanner() {
 }
 
 export default async function MarketSwitcher({ variant = "dropdown" }: { variant?: "dropdown" | "list" }) {
+  // With only one market open there is nothing to choose, so show no menu at all.
+  if (ENABLED_MARKETS.length <= 1) return null;
   const current = await getMarket();
   const note = "Prices, availability and shipping are set per country. Changing country keeps your cart, and anything not sold in the new country will be flagged.";
 
@@ -34,7 +36,7 @@ export default async function MarketSwitcher({ variant = "dropdown" }: { variant
       <div>
         <div className="mb-2 text-xs uppercase tracking-wider text-taupe">Country and currency</div>
         <div className="space-y-2">
-          {Object.values(MARKETS).map((m) => (
+          {ENABLED_MARKETS.map((c) => MARKETS[c]).map((m) => (
             <form key={m.code} action={setMarket}>
               <input type="hidden" name="market" value={m.code} />
               <button className={`block w-full border px-3 py-3 text-left text-sm ${m.code === current ? "border-charcoal bg-charcoal text-white" : "border-taupe"}`}>
@@ -55,7 +57,7 @@ export default async function MarketSwitcher({ variant = "dropdown" }: { variant
       </summary>
       <div className="absolute right-0 z-30 mt-2 w-64 bg-white p-3 text-sm shadow-sm">
         <p className="mb-2 text-xs text-taupe">{note}</p>
-        {Object.values(MARKETS).map((m) => (
+        {ENABLED_MARKETS.map((c) => MARKETS[c]).map((m) => (
           <form key={m.code} action={setMarket}>
             <input type="hidden" name="market" value={m.code} />
             <button className={`block w-full py-1.5 text-left ${m.code === current ? "font-medium" : ""}`}>

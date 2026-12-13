@@ -15,10 +15,20 @@ export function isMarket(v: unknown): v is MarketCode {
   return typeof v === "string" && v in MARKETS;
 }
 
+/**
+ * Markets customers can use. Default: Nigeria only.
+ * To open the UK and US later, set ENABLED_MARKETS=NG,US,GB in Vercel (and redeploy).
+ */
+export const ENABLED_MARKETS: MarketCode[] = (() => {
+  const list = (process.env.ENABLED_MARKETS ?? "NG").split(",").map((s) => s.trim().toUpperCase()).filter(isMarket);
+  return list.length ? list : [DEFAULT_MARKET];
+})();
+export const isEnabledMarket = (v: unknown): v is MarketCode => isMarket(v) && ENABLED_MARKETS.includes(v);
+
 /** The market the customer has chosen (or the default). */
 export async function getMarket(): Promise<MarketCode> {
   const c = (await cookies()).get(MARKET_COOKIE)?.value;
-  return isMarket(c) ? c : DEFAULT_MARKET;
+  return isEnabledMarket(c) ? c : ENABLED_MARKETS.includes(DEFAULT_MARKET) ? DEFAULT_MARKET : ENABLED_MARKETS[0];
 }
 
 /** IP-based suggestion only; never forced on the customer. */
