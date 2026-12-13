@@ -18,13 +18,13 @@ export default async function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-4">
         <div>
           <div className="font-serif text-2xl tracking-[0.2em]">NIASEA</div>
-          <p className="mt-2 text-sm text-taupe">Style Within Reach.</p>
-          <p className="mt-4 text-xs text-taupe">
+          <p className="mt-2 text-sm text-sand">Style Within Reach.</p>
+          <p className="mt-4 text-xs text-sand">
             All orders are paid in full online before fulfilment. We do not offer pay on delivery.
           </p>
         </div>
         <div className="text-sm">
-          <div className="mb-2 text-taupe">Shop</div>
+          <div className="mb-2 text-sand">Shop</div>
           <ul className="space-y-2">
             <li><Link href="/shop">All products</Link></li>
             <li><Link href="/shop?category=womens-clothing">Women</Link></li>
@@ -33,7 +33,7 @@ export default async function Footer() {
           </ul>
         </div>
         <div className="text-sm">
-          <div className="mb-2 text-taupe">Help</div>
+          <div className="mb-2 text-sand">Help</div>
           <ul className="space-y-2">
             <li><Link href="/track">Track my order</Link></li>
             <li><Link href="/contact">Contact us</Link></li>
@@ -43,7 +43,7 @@ export default async function Footer() {
         <div className="text-sm">
           {(company.length > 0 || legal.length > 0) && (
             <>
-              <div className="mb-2 text-taupe">Company</div>
+              <div className="mb-2 text-sand">Company</div>
               <ul className="space-y-2">
                 {[...company, ...legal].map((p) => <li key={p.slug}><Link href={`/${p.slug}`}>{p.title}</Link></li>)}
               </ul>
@@ -51,7 +51,7 @@ export default async function Footer() {
           )}
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-taupe">© {new Date().getFullYear()} NIASEA</div>
+      <div className="border-t border-white/10 py-4 text-center text-xs text-sand">© {new Date().getFullYear()} NIASEA</div>
     </footer>
   );
 }

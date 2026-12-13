@@ -31,7 +31,7 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-[1fr_340px]">
       <form action={startPayment} className="space-y-4">
         <h1 className="text-4xl">Checkout</h1>
-        {sp.error && <p className="bg-white p-3 text-sm text-red-700">{sp.error}</p>}
+        {sp.error && <p role="alert" className="bg-white p-3 text-sm text-red-700">{sp.error}</p>}
         <input type="hidden" name="code" value={totals.couponCode ?? ""} />
         <input type="hidden" name="method" value={pickup ? "pickup" : "delivery"} />
         {pickupAvailable(market) && (
@@ -57,9 +57,9 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
             <p className="mt-1 text-xs text-taupe">Pick your state first. The delivery fee depends on it.{served ? " We currently deliver to the states listed. Not in the list? Choose Pickup in Lagos instead." : ""}</p>
           </div>
         )}
-        <div><label className="label" htmlFor="email">Email</label><input id="email" name="email" type="email" required defaultValue={user?.email ?? ""} className="input" /></div>
+        <div><label className="label" htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="email" required defaultValue={user?.email ?? ""} className="input" /></div>
         <div><label className="label" htmlFor="fullName">Full name</label><input id="fullName" name="fullName" required className="input" autoComplete="name" /></div>
-        <div><label className="label" htmlFor="phone">Phone</label><input id="phone" name="phone" required className="input" autoComplete="tel" /></div>
+        <div><label className="label" htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" inputMode="tel" required className="input" autoComplete="tel" /></div>
         {pickup ? (
           <div className="bg-white p-4 text-sm">
             <div className="font-medium">Pickup location</div>
@@ -73,9 +73,9 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
             <div><label className="label" htmlFor="line1">Address</label><input id="line1" name="line1" required className="input" autoComplete="address-line1" /></div>
             <div><label className="label" htmlFor="line2">Apartment, suite (optional)</label><input id="line2" name="line2" className="input" /></div>
             <div className="grid gap-4 md:grid-cols-3">
-              <div><label className="label" htmlFor="city">City</label><input id="city" name="city" required className="input" /></div>
+              <div><label className="label" htmlFor="city">City</label><input id="city" name="city" required className="input" autoComplete="address-level2" /></div>
               {market !== "NG" && <div><label className="label" htmlFor="region">State / county</label><input id="region" name="region" className="input" /></div>}
-              <div><label className="label" htmlFor="postalCode">Postal code</label><input id="postalCode" name="postalCode" className="input" /></div>
+              <div><label className="label" htmlFor="postalCode">Postal code</label><input id="postalCode" name="postalCode" className="input" autoComplete="postal-code" inputMode="text" /></div>
             </div>
             <p className="text-sm text-taupe">Delivering to {MARKETS[market].name}. To ship elsewhere, change country in the header.</p>
           </>

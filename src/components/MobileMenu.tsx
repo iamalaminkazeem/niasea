@@ -7,6 +7,13 @@ export default function MobileMenu({ children }: { children: React.ReactNode }) 
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [open]);
@@ -28,7 +35,7 @@ export default function MobileMenu({ children }: { children: React.ReactNode }) 
           >
             <div className="mb-4 flex items-center justify-between">
               <span className="font-serif text-2xl tracking-[0.2em]">NIASEA</span>
-              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="-mr-2.5 p-2.5">
+              <button type="button" aria-label="Close menu" autoFocus onClick={() => setOpen(false)} className="-mr-2.5 p-2.5">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
                   <path d="M5 5l14 14M19 5L5 19" />
                 </svg>

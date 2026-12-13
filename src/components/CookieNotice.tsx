@@ -19,7 +19,7 @@ export default function CookieNotice({ learnHref }: { learnHref?: string }) {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-taupe/30 bg-white px-4 py-3 text-sm">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-taupe/30 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <p className="max-w-3xl">
           We use essential cookies to keep you signed in and to remember your cart and country.{" "}
