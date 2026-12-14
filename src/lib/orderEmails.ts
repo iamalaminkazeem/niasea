@@ -102,6 +102,27 @@ ${button(link, "View your order")}
         text: `New paid order ${o.order_number} - ${pickup ? "PICKUP" : "DELIVERY"} - ${m(o.total_minor)} paid\n\n${itemsText}\n\nCustomer: ${addr.full_name}, ${o.email}, ${o.phone}\n${where}\n\n${SITE()}/admin/orders`,
       });
     }
+    // Low-stock heads-up to the owner for items in this order.
+    if (owner) {
+      const ids = (o.order_items as any[]).map((i) => i.variant_id).filter(Boolean);
+      if (ids.length) {
+        const { data: vs } = await admin
+          .from("product_variants")
+          .select("sku,label,stock_qty,low_stock_threshold,track_inventory,product:products(name)")
+          .in("id", ids);
+        const low = (vs ?? []).filter((v: any) => v.track_inventory && v.stock_qty <= v.low_stock_threshold);
+        if (low.length) {
+          const li = low.map((v: any) => `<li>${esc(v.product?.name)}${v.label ? ` (${esc(v.label)})` : ""}: <strong>${esc(v.stock_qty)} left</strong></li>`).join("");
+          const lt = low.map((v: any) => `- ${v.product?.name}${v.label ? ` (${v.label})` : ""}: ${v.stock_qty} left`).join("\n");
+          await sendEmail({
+            to: owner,
+            subject: "Low stock: restock soon",
+            html: wrap("Low stock", `<p style="font-size:14px;line-height:1.6;margin:0 0 12px">These items are running low after order ${esc(o.order_number)}:</p><ul style="font-size:14px;line-height:1.6;padding-left:20px">${li}</ul>${button(`${SITE()}/admin/inventory`, "Open inventory")}`),
+            text: `These items are running low after order ${o.order_number}:\n${lt}\n\n${SITE()}/admin/inventory`,
+          });
+        }
+      }
+    }
   } catch (e) {
     console.error("[email] order confirmation failed:", e);
   }
