@@ -7,6 +7,7 @@ import { getSiteContent, listProducts } from "@/lib/catalog";
 import { getUser } from "@/lib/auth";
 import ProtectedImage from "@/components/ProtectedImage";
 import { ikUrl } from "@/lib/ikurl";
+import ShareButton from "@/components/ShareButton";
 import QuantityInput from "@/components/QuantityInput";
 import ProductCard from "@/components/ProductCard";
 import { addToCart } from "@/app/actions/cart";
@@ -148,6 +149,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             <input type="hidden" name="slug" value={p.slug} />
             <button className="btn btn-outline w-full">{wish ? "Remove from wishlist" : "Add to wishlist"}</button>
           </form>
+
+          <ShareButton title={`${p.name} | NIASEA`} text={`Check out ${p.name} on NIASEA`} />
 
           {p.description && <div className="mt-8 whitespace-pre-line text-sm leading-relaxed">{p.description}</div>}
 
