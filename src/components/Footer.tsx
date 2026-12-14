@@ -22,10 +22,14 @@ export default async function Footer() {
           <p className="mt-4 text-xs text-sand">
             All orders are paid in full online before fulfilment. We do not offer pay on delivery.
           </p>
+          <div className="mt-4 flex gap-5 text-sm">
+            <a href="https://www.instagram.com/niasea.shop" target="_blank" rel="noopener noreferrer" className="py-2 underline-offset-4 hover:underline">Instagram<span className="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://www.tiktok.com/@ifeniasse1" target="_blank" rel="noopener noreferrer" className="py-2 underline-offset-4 hover:underline">TikTok<span className="sr-only"> (opens in a new tab)</span></a>
+          </div>
         </div>
         <div className="text-sm">
           <div className="mb-2 text-sand">Shop</div>
-          <ul className="space-y-2">
+          <ul className="space-y-1 [&_a]:inline-block [&_a]:py-1.5">
             <li><Link href="/shop">All products</Link></li>
             <li><Link href="/shop?category=womens-clothing">Women</Link></li>
             <li><Link href="/shop?category=mens-clothing">Men</Link></li>
@@ -34,7 +38,7 @@ export default async function Footer() {
         </div>
         <div className="text-sm">
           <div className="mb-2 text-sand">Help</div>
-          <ul className="space-y-2">
+          <ul className="space-y-1 [&_a]:inline-block [&_a]:py-1.5">
             <li><Link href="/track">Track my order</Link></li>
             <li><Link href="/contact">Contact us</Link></li>
             {help.map((p) => <li key={p.slug}><Link href={`/${p.slug}`}>{p.title}</Link></li>)}
@@ -44,7 +48,7 @@ export default async function Footer() {
           {(company.length > 0 || legal.length > 0) && (
             <>
               <div className="mb-2 text-sand">Company</div>
-              <ul className="space-y-2">
+              <ul className="space-y-1 [&_a]:inline-block [&_a]:py-1.5">
                 {[...company, ...legal].map((p) => <li key={p.slug}><Link href={`/${p.slug}`}>{p.title}</Link></li>)}
               </ul>
             </>
