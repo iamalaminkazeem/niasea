@@ -7,6 +7,7 @@ import { getSiteContent, listProducts } from "@/lib/catalog";
 import { getUser } from "@/lib/auth";
 import ProtectedImage from "@/components/ProtectedImage";
 import { ikUrl } from "@/lib/ikurl";
+import QuantityInput from "@/components/QuantityInput";
 import ProductCard from "@/components/ProductCard";
 import { addToCart } from "@/app/actions/cart";
 import { toggleWishlist } from "@/app/actions/misc";
@@ -77,7 +78,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-10 pb-28 md:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="grid gap-10 md:grid-cols-2">
         <div className="grid grid-cols-2 gap-2">
@@ -96,7 +97,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           {!available ? (
             <p className="mt-6 bg-white p-4 text-sm">This product is not available in {MARKETS[market].name}. Change country in the header to see where it is sold.</p>
           ) : (
-            <form action={addToCart} className="mt-6 space-y-4">
+            <form id="cart-form" action={addToCart} className="mt-6 space-y-4">
               <div>
                 <label className="label" htmlFor="variantId">Option</label>
                 <select id="variantId" name="variantId" className="input" defaultValue={first?.id}>
@@ -109,12 +110,21 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               </div>
               <div>
                 <label className="label" htmlFor="quantity">Quantity</label>
-                <input id="quantity" name="quantity" type="number" min={1} max={20} defaultValue={1} className="input w-24" />
+                <QuantityInput />
               </div>
-              <button className="btn w-full" disabled={!variants.some((v: any) => v.orderable)}>
+              <button className="btn hidden w-full md:block" disabled={!variants.some((v: any) => v.orderable)}>
                 {variants.some((v: any) => v.orderable) ? "Add to Cart" : "Currently unavailable"}
               </button>
             </form>
+          )}
+
+          {available && (
+            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-taupe/30 bg-ivory px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+              {first?.price && <span className="shrink-0 font-medium">{formatMoney(first.price.price_minor, market)}</span>}
+              <button type="submit" form="cart-form" className="btn flex-1" disabled={!variants.some((v: any) => v.orderable)}>
+                {variants.some((v: any) => v.orderable) ? "Add to Cart" : "Currently unavailable"}
+              </button>
+            </div>
           )}
 
           {available && variants.some((v: any) => !v.orderable && v.stock_status !== "preorder" && !!v.price) && (
