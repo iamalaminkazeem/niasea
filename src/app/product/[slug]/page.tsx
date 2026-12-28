@@ -7,6 +7,7 @@ import { getSiteContent, listProducts } from "@/lib/catalog";
 import { getUser } from "@/lib/auth";
 import ProtectedImage from "@/components/ProtectedImage";
 import { ikUrl } from "@/lib/ikurl";
+import RecentlyViewed from "@/components/RecentlyViewed";
 import ShareButton from "@/components/ShareButton";
 import QuantityInput from "@/components/QuantityInput";
 import ProductCard from "@/components/ProductCard";
@@ -164,6 +165,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       </div>
 
       <Reviews productId={p.id} slug={p.slug} user={user} notice={review} />
+
+      <RecentlyViewed current={{ slug: p.slug, name: p.name, image: images[0]?.display_url ?? null, price: first?.price && available ? formatMoney(first.price.price_minor, market) : null }} />
 
       {related.length > 0 && (
         <section className="mt-20">

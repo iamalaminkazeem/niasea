@@ -1,12 +1,13 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { ikUrl } from "@/lib/ikurl";
 import { submitReview } from "@/app/actions/reviews";
 
 const Stars = ({ n }: { n: number }) => <span aria-label={`${n} out of 5 stars`}>{"★".repeat(n)}<span className="text-taupe/50">{"★".repeat(5 - n)}</span></span>;
 
 export default async function Reviews({ productId, slug, user, notice }: { productId: string; slug: string; user: { id: string } | null; notice?: string }) {
   const supabase = await createClient();
-  const { data } = await supabase.from("reviews").select("id,author_name,rating,title,body,created_at").eq("product_id", productId).eq("status", "approved").order("created_at", { ascending: false }).limit(50);
+  const { data } = await supabase.from("reviews").select("id,author_name,rating,title,body,photo_urls,created_at").eq("product_id", productId).eq("status", "approved").order("created_at", { ascending: false }).limit(50);
   const reviews = data ?? [];
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
 
@@ -34,6 +35,16 @@ export default async function Reviews({ productId, slug, user, notice }: { produ
             <div className="flex items-center justify-between"><Stars n={r.rating} /><span className="text-xs text-taupe">{new Date(r.created_at).toLocaleDateString()}</span></div>
             {r.title && <div className="mt-1 font-medium">{r.title}</div>}
             <p className="mt-1 whitespace-pre-line">{r.body}</p>
+            {(r.photo_urls ?? []).length > 0 && (
+              <div className="mt-2 flex gap-2">
+                {(r.photo_urls as string[]).map((u, i) => (
+                  <a key={i} href={u} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={ikUrl(u, 240)} alt={`Photo from ${r.author_name}'s review`} loading="lazy" className="h-24 w-24 object-cover" />
+                  </a>
+                ))}
+              </div>
+            )}
             <div className="mt-2 text-xs text-taupe">{r.author_name} · Verified purchase</div>
           </li>
         ))}
@@ -55,6 +66,10 @@ export default async function Reviews({ productId, slug, user, notice }: { produ
           </select>
           <input name="title" maxLength={100} placeholder="Title (optional)" className="input" />
           <textarea name="body" required minLength={10} maxLength={2000} rows={4} placeholder="Tell others what you thought" className="input" />
+          <div>
+            <label className="label" htmlFor="photos">Add photos (optional, up to 2)</label>
+            <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple className="block w-full text-sm" />
+          </div>
           <button className="btn">Submit review</button>
         </form>
       ) : (

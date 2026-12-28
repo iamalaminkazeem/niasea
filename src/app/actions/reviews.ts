@@ -2,6 +2,8 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { uploadToImageKit } from "@/lib/imagekit";
+import { allow } from "@/lib/rateLimit";
 
 export async function submitReview(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
@@ -26,10 +28,20 @@ export async function submitReview(formData: FormData) {
     .limit(1);
   if (!bought?.length) redirect(`${back}?review=notbuyer#reviews`);
 
+  // optional photos (max 2). A bad photo never blocks the written review.
+  if (!(await allow("review", 6, 3600, user.id))) redirect(`${back}?review=error#reviews`);
+  const photo_urls: string[] = [];
+  for (const f of formData.getAll("photos")) {
+    if (photo_urls.length >= 2) break;
+    if (f instanceof File && f.size > 0) {
+      try { photo_urls.push((await uploadToImageKit(f, "/reviews")).url); } catch { /* skip invalid photo */ }
+    }
+  }
+
   const { data: prof } = await admin.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
   const first = (prof?.full_name ?? "").trim().split(/\s+/)[0];
   const { error } = await admin.from("reviews").upsert(
-    { product_id: productId, user_id: user.id, author_name: first || "Customer", rating, title, body, status: "pending" },
+    { product_id: productId, user_id: user.id, author_name: first || "Customer", rating, title, body, photo_urls, status: "pending" },
     { onConflict: "product_id,user_id" },
   );
   redirect(`${back}?review=${error ? "error" : "ok"}#reviews`);

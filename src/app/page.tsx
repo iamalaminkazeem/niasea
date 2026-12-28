@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getMarket } from "@/lib/markets";
 import { getCategoryBySlug, getSiteContent, listProducts } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/server";
+import RecentlyViewed from "@/components/RecentlyViewed";
 import ProductCard from "@/components/ProductCard";
 import ProtectedImage from "@/components/ProtectedImage";
 import { subscribeNewsletter } from "./actions/misc";
@@ -107,6 +108,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
 
       <Section title="Everyday essentials" products={everyday.products} market={market} href="/shop?category=affordable-everyday-fashion" />
       <Section title="Premium finds" products={premium.products} market={market} href="/shop?category=luxury-fashion" />
+
+      <RecentlyViewed />
 
       <section className="mx-auto mt-24 max-w-3xl px-4 text-center">
         <h2 className="text-4xl">Fashion that is within reach</h2>

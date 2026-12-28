@@ -7,7 +7,7 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const status = ["pending", "approved", "rejected"].includes(sp.status ?? "") ? sp.status! : "pending";
   const admin = createAdminClient();
-  const { data } = await admin.from("reviews").select("id,author_name,rating,title,body,status,created_at,products(name)").eq("status", status).order("created_at", { ascending: false }).limit(200);
+  const { data } = await admin.from("reviews").select("id,author_name,rating,title,body,photo_urls,status,created_at,products(name)").eq("status", status).order("created_at", { ascending: false }).limit(200);
 
   return (
     <div>
@@ -23,6 +23,16 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
             <div className="flex flex-wrap justify-between gap-2"><span className="font-medium">{r.products?.name}</span><span>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span></div>
             {r.title && <div className="mt-1 font-medium">{r.title}</div>}
             <p className="mt-1 whitespace-pre-line">{r.body}</p>
+            {(r.photo_urls ?? []).length > 0 && (
+              <div className="mt-2 flex gap-2">
+                {r.photo_urls.map((u: string, i: number) => (
+                  <a key={i} href={u} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={u + "?tr=w-240"} alt="Review photo" className="h-24 w-24 object-cover" />
+                  </a>
+                ))}
+              </div>
+            )}
             <div className="mt-1 text-xs text-taupe">{r.author_name} · {new Date(r.created_at).toLocaleString()}</div>
             <div className="mt-3 flex flex-wrap gap-2">
               {r.status !== "approved" && <button name="decision" value="approve" className="btn">Approve</button>}
