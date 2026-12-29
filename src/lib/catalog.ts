@@ -57,7 +57,29 @@ export type ListOptions = {
   inStockOnly?: boolean;
 };
 
-export async function listProducts(opts: ListOptions) {
+
+/** Edit distance (typos): "sneekers" vs "sneakers" = 1. */
+function editDistance(a: string, b: string): number {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[a.length][b.length];
+}
+
+/** True when every word typed matches some word of the product name, allowing small typos. */
+function fuzzyMatches(name: string, q: string): boolean {
+  const nameWords = name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const qWords = q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if (!qWords.length) return false;
+  return qWords.every((qw) => {
+    const allowed = qw.length >= 7 ? 2 : qw.length >= 4 ? 1 : 0;
+    return nameWords.some((nw) => nw.startsWith(qw) || nw.includes(qw) || (allowed > 0 && editDistance(qw, nw.slice(0, qw.length + 1)) <= allowed) || (allowed > 0 && editDistance(qw, nw) <= allowed));
+  });
+}
+
+export async function listProducts(opts: ListOptions): Promise<{ products: CatalogProduct[]; total: number; pageSize: number; fuzzy?: boolean }> {
   const supabase = await createClient();
   const pageSize = opts.pageSize ?? 24;
   const page = Math.max(1, opts.page ?? 1);
@@ -105,6 +127,18 @@ export async function listProducts(opts: ListOptions) {
   else query = query.range((page - 1) * pageSize, page * pageSize - 1);
 
   const { data, count } = await query;
+
+  // Nothing found for the typed words? Try again allowing spelling mistakes and word order.
+  if (opts.q && page === 1 && !opts.limit && (count ?? (data ?? []).length) === 0) {
+    const pool = await listProducts({ ...opts, q: undefined, limit: 300 });
+    const close = pool.products.filter((p) => fuzzyMatches(p.name, opts.q!));
+    if (close.length) {
+      if (opts.sort === "price_asc") close.sort((a, b) => (a.priceMinor ?? 0) - (b.priceMinor ?? 0));
+      if (opts.sort === "price_desc") close.sort((a, b) => (b.priceMinor ?? 0) - (a.priceMinor ?? 0));
+      return { products: close.slice(0, pageSize), total: close.length, pageSize, fuzzy: true };
+    }
+  }
+
   const products = toCatalog((data as unknown as Row[]) ?? []);
   if (opts.sort === "price_asc") products.sort((a, b) => (a.priceMinor ?? 0) - (b.priceMinor ?? 0));
   if (opts.sort === "price_desc") products.sort((a, b) => (b.priceMinor ?? 0) - (a.priceMinor ?? 0));

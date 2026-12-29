@@ -86,7 +86,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
   const activeCount = sel.size.length + sel.colour.length + sel.material.length + sel.gender.length + sel.age.length +
     (sel.min ? 1 : 0) + (sel.max ? 1 : 0) + (sel.stock ? 1 : 0);
 
-  const [{ products, total, pageSize }, facets, { data: cats }] = await Promise.all([
+  const [{ products, total, pageSize, fuzzy }, facets, { data: cats }] = await Promise.all([
     listProducts({
       market, q, categoryId: category?.id, sort, page,
       genders: sel.gender, ageGroups: sel.age, sizes: sel.size, colours: sel.colour, materials: sel.material,
@@ -126,7 +126,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-10">
       <h1 className="text-3xl md:text-4xl">{category?.name ?? (q ? `Results for “${q}”` : "All products")}</h1>
       {category?.description && <p className="mt-2 text-taupe">{category.description}</p>}
-      <p className="mt-1 text-sm text-taupe">{total} product{total === 1 ? "" : "s"}</p>
+      <p className="mt-1 text-sm text-taupe">{fuzzy ? `No exact match for “${q}”. Showing close matches: ` : ""}{total} product{total === 1 ? "" : "s"}</p>
 
       <div className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 text-sm md:mx-0 md:flex-wrap md:px-0">
         <Link href={href({ category: undefined })} className={chip(!categorySlug)}>All</Link>
